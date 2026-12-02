@@ -69,16 +69,21 @@ const WEAPONS = {
   claw:   { name: '할퀴기', evo: '사자 발톱', partner: 'can', first: '포신 앞을 할큄', ups: [0, 0, '더 넓게 · 피해 +1', '쿨다운 -25%', '더 멀리', '피해 +2'] },
   yarn:   { name: '털뭉치', evo: '거대 털뭉치', partner: 'cushion', first: '포신 쪽으로 굴러감', ups: [0, 0, '크게 · 피해 +1', '관통 +3', '크게 · 쿨다운 -20%', '피해 +2 · 끝없이 관통'] },
   bone:   { name: '생선뼈', evo: '생선뼈 폭풍', partner: 'toymouse', first: '던지면 돌아옴', ups: [0, 0, '피해 +1', '뼈 +1', '쿨다운 -20% · 빠르게', '피해 +2'] },
+  // 시험판 7 — 도전으로 여는 새 무기 둘
+  laser:  { name: '레이저', evo: '레이저 쇼', partner: 'stretch', first: '비추는 점이 쥐를 태움', ups: [0, 0, '피해 +1', '쿨다운 -25%', '점 +1', '피해 +2'], lock: 'gevo2' },
+  hiss:   { name: '하악', evo: '대왕 하악', partner: 'sticky', first: '앞의 쥐를 잠깐 멈춤', ups: [0, 0, '더 넓게 · 피해 +1', '멈춤 +0.3초', '더 멀리', '피해 +2 · 쿨다운 -20%'], lock: 'gend2c' },
 };
-const W_ORDER = ['cannon', 'claw', 'yarn', 'bone'];
+const W_ORDER = ['cannon', 'claw', 'yarn', 'bone', 'laser', 'hiss'];
 // 무기 색 — 효과(탄 · 자국 · 맞힌 자리)에만 · 연한 색 = 보통 · 진한 색 = 진화(대표 12/2 「그래」)
 const WCOL = {
   cannon: { lt: '#f3a2b6', dk: '#e2607f' },
   claw:   { lt: '#f4cf63', dk: '#d99a14' },
   yarn:   { lt: '#bfa6ec', dk: '#8460d4' },
   bone:   { lt: '#94cdee', dk: '#3a97d4' },
+  laser:  { lt: '#9ed89a', dk: '#3c9e46' },
+  hiss:   { lt: '#dcb68e', dk: '#a5683a' },
 };
-const KIND_W = { shot: 'cannon', swipe: 'claw', yarn: 'yarn', bone: 'bone' };
+const KIND_W = { shot: 'cannon', swipe: 'claw', yarn: 'yarn', bone: 'bone', laser: 'laser', hiss: 'hiss' };
 // 크기는 뱀서처럼 — 탄 무기(포신 · 생선뼈)는 레벨로 안 커지고 꼬리 · 개수가 는다 · 범위 무기(할퀴기 · 털뭉치)는 2 · 4레벨에 계단처럼 커진다(대표 12/2 「그래」)
 const grow = L => 1 + 0.1 * (L - 1); // 할퀴기 자국 굵기(그림만 · 판정 아님)
 // 물건 — 모든 무기에 걸린다
@@ -101,7 +106,7 @@ let state = 'title', t = 0, hp = 10, maxHp = 10, kills = 0, shots = 0, hits = 0,
 let level = 1, xp = 0, wpn = {}, itm = {}, evd = {}, picking = null, chestOpen = null, banner = null, housePop = 0;
 let midSpawned = false, eliteSpawned = [false, false, false], kingSpawned = false, burstT = 0, thiefT = 0, kingT = 0;
 let bomb = 0, bombs = [], swipes = [], yarns = [], bones = [], chests = [], scratches = [];
-let clawT = 0, yarnT = 0, boneT = 0;
+let clawT = 0, yarnT = 0, boneT = 0, laserT = 0, hissT = 0, dots = [], waves = [];
 let aim = -Math.PI / 2, aimT = aim, recoil = 0, fireCd = 0, keyDir = 0, mouseAim = false;
 let mice = [], shotsArr = [], jellies = [], corpses = [], bursts = [];
 let spawnAcc = 0, waveA = 0, waveB = 0, nextA = 0, nextB = 0, dual = false, waveTimer = 0, mid = 0;
@@ -166,6 +171,16 @@ function boneS() {
   const L = wl('bone'), ev = !!evd.bone;
   return { cd: (L >= 4 ? 1.1 : 1.4) * cdMul(), dmg: (L >= 5 ? 6 : L >= 2 ? 4 : 3) * mightMul(), count: (L >= 3 ? 2 : 1) + amount() + (ev ? 2 : 0) + (runCat === 'mack' ? 1 : 0),
     speed: 380 * (L >= 4 ? 1.25 : 1) * (ev ? 1.2 : 1), size: 6.5 * (ev ? 1.3 : 1) * areaMul(), spread: ev ? 0.35 : 0.25, trail: 4 + 2 * L + (ev ? 4 : 0) };
+}
+function laserS() { // 레이저 — 탄 무기라 크기는 고정 · 레벨은 피해 · 쿨다운 · 점 수 · 진화하면 점이 좌우로 춤추며 훑는다
+  const L = wl('laser'), ev = !!evd.laser;
+  return { cd: (L >= 3 ? 1.2 : 1.6) * cdMul(), dmg: (L >= 5 ? 6 : L >= 2 ? 4 : 3) * mightMul(), count: 1 + (L >= 4 ? 1 : 0) + amount() + (ev ? 2 : 0),
+    r: 6 * UB * (ev ? 1.3 : 1) * areaMul(), speed: 520, sweep: ev ? 0.6 : 0 };
+}
+function hissS() { // 하악 — 범위 무기 · 2레벨 넓게 · 4레벨 멀리 · 진화하면 한 바퀴
+  const L = wl('hiss'), ev = !!evd.hiss;
+  return { cd: (L >= 5 ? 2.0 : 2.5) * cdMul(), dmg: (L >= 5 ? 4 : L >= 2 ? 3 : 2) * mightMul(), arc: ev ? TAU : (L >= 2 ? Math.PI * 0.8 : Math.PI * 0.55),
+    reach: Math.min(0.8, (L >= 4 ? 0.6 : 0.45) * areaMul()) * R, stun: (L >= 3 ? 1.1 : 0.8) * (ev ? 1.4 : 1) };
 }
 function applyStats() { R = RANGE * U * (1 + 0.1 * il('comb')); HR = 30 * U * (1 + 0.15 * (stage() - 1)); maxHp = 20 + 2 * il('churu') + 2 * sl('hp'); hp = Math.min(hp, maxHp); }
 
@@ -380,6 +395,7 @@ function drawHouseAt(cx, cy, hr, a, o) {
   shape(wob([[hr * 0.2, -bw / 2], [L, -bw / 2], [L, bw / 2], [hr * 0.2, bw / 2]], true, seed + 1, 0.6 * s, 5 * s), true, ev ? WCOL.cannon.dk : COL.paper, COL.ink, LW);
   if (ev) for (let k = 1; k <= 3; k++) line(hr * 0.2 + (L - hr * 0.2) * k / 4, -bw / 2, hr * 0.2 + (L - hr * 0.2) * k / 4, bw / 2, LW * 0.6);
   shape(ell(L, 0, 4.5 * s, bw * 0.68 * (1 + 0.3 * amount()), 0, seed + 2, 0.5 * s, 12), true, COL.paper, COL.ink, LW);
+  if (wl('laser')) { dot(L + 7 * s, 0, (evd.laser ? 4.5 : 3) * s, evd.laser ? WCOL.laser.dk : WCOL.laser.lt); ctx.strokeStyle = COL.ink; ctx.lineWidth = LW * 0.6; ctx.beginPath(); ctx.arc(L + 7 * s, 0, (evd.laser ? 4.5 : 3) * s, 0, TAU); ctx.stroke(); } // 포신 끝 레이저 점
   ctx.restore();
   const cat = o.cat || runCat, dark = cat === 'tux'; // 고양이 무늬 — 흑백(턱시도 = 검은 몸 · 흰 입)
   for (const sg of [-1, 1]) {
@@ -424,6 +440,10 @@ function drawHouseAt(cx, cy, hr, a, o) {
     shape(wob([[0, hr * 0.19], [sg * hr * 0.06, hr * 0.29], [sg * hr * 0.17, hr * 0.26]], false, seed + 35 + sg, 0.3 * s, 3 * s), false, null, COL.ink, LW * 0.7);
     for (let k = 0; k < 2; k++) shape(wob([[sg * hr * 0.42, hr * 0.06 + k * hr * 0.09], [sg * hr * 1.12, hr * (-0.04 + k * 0.17)]], false, seed + 40 + sg * 5 + k, 0.5 * s, 6 * s), false, null, COL.ink, LW * 0.6);
   }
+  if (wl('hiss')) { // 하악 — 송곳니 · 진화하면 크게
+    const fz = hr * (evd.hiss ? 0.13 : 0.08);
+    for (const sg of [-1, 1]) shape([[sg * hr * 0.1 - fz * 0.5, hr * 0.27], [sg * hr * 0.1 + fz * 0.5, hr * 0.27], [sg * hr * 0.1, hr * 0.27 + fz * 1.4]], true, evd.hiss ? WCOL.hiss.lt : COL.paper, COL.ink, LW * 0.6);
+  }
   if (wl('bone')) { // 입에 문 생선뼈 · 진화하면 셋
     const n = evd.bone ? 3 : 1;
     for (let i = 0; i < n; i++) {
@@ -451,6 +471,15 @@ function drawIcon(kind, id, x, y, sz, ev) {
   } else if (kind === 'w' && id === 'bone') {
     const n = ev ? 3 : 1;
     for (let i = 0; i < n; i++) { fishbone(0, (i - (n - 1) / 2) * 5 * s, -0.3, 18 * s, lw * 3, 7020 + i, wcol); fishbone(0, (i - (n - 1) / 2) * 5 * s, -0.3, 18 * s, lw, 7020 + i); }
+  } else if (kind === 'w' && id === 'laser') { // 레이저 — 펜 모양 포인터와 점
+    ctx.rotate(-0.6);
+    shape(wob([[-10 * s, -2.5 * s], [3 * s, -2.5 * s], [3 * s, 2.5 * s], [-10 * s, 2.5 * s]], true, 7130, 0.3 * s, 4 * s), true, COL.paper, COL.ink, lw);
+    ctx.save(); ctx.globalAlpha = 0.7; line(4 * s, 0, 9 * s, 0, 2.2 * s, wcol); ctx.restore();
+    dot(10 * s, 0, (ev ? 3.6 : 2.8) * s, wcol); ctx.strokeStyle = COL.ink; ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.arc(10 * s, 0, (ev ? 3.6 : 2.8) * s, 0, TAU); ctx.stroke();
+  } else if (kind === 'w' && id === 'hiss') { // 하악 — 벌린 입과 소리 물결
+    shape(ell(-4 * s, 0, 5 * s, 4.5 * s, 0, 7140, 0.3 * s, 12), true, COL.paper, COL.ink, lw);
+    for (const sg of [-1, 1]) shape([[-5.5 * s, sg * 2.6 * s], [-3.5 * s, sg * 2.6 * s], [-4.5 * s, sg * 0.6 * s]], true, COL.paper, COL.ink, lw * 0.6);
+    for (let k = 0; k < 3; k++) { ctx.strokeStyle = wcol; ctx.lineWidth = lw * (ev ? 2.6 : 2); ctx.beginPath(); ctx.arc(-4 * s, 0, (7 + k * 3) * s, -0.7, 0.7); ctx.stroke(); }
   } else if (id === 'can') {
     shape(ell(0, -6 * s, 7 * s, 2.5 * s, 0, 7030, 0.3 * s, 10), true, COL.paper, COL.ink, lw);
     shape(wob([[-7 * s, -6 * s], [-7 * s, 6 * s], [7 * s, 6 * s], [7 * s, -6 * s]], false, 7031, 0.3 * s, 4 * s), false, null, COL.ink, lw);
@@ -546,6 +575,8 @@ const sFire = () => tone(520, 320, 0.035, 'sine', 0.02);
 const sSwipe = () => tone(1800, 500, 0.07, 'sawtooth', 0.03);
 const sYarn = () => tone(260, 200, 0.12, 'triangle', 0.05);
 const sBone = () => tone(900, 1300, 0.08, 'triangle', 0.04);
+const sLaser = () => tone(1600, 2400, 0.08, 'sine', 0.03);
+const sHiss = () => tone(420, 160, 0.2, 'sawtooth', 0.05);
 const sKill = () => { if (clock - lastKillSnd < 0.03) return; lastKillSnd = clock; tone(820 + Math.random() * 160, 260, 0.08, 'triangle', 0.16); };
 const lastHitSnd = {};
 const sHit = k => { // 맞히는 소리 — 무기마다 다르게
@@ -554,6 +585,8 @@ const sHit = k => { // 맞히는 소리 — 무기마다 다르게
   else if (k === 'swipe') tone(2600, 900, 0.06, 'sawtooth', 0.045);
   else if (k === 'yarn') tone(170, 430, 0.12, 'sine', 0.1);
   else if (k === 'bone') tone(1500, 1000, 0.05, 'square', 0.04);
+  else if (k === 'laser') tone(2000, 1500, 0.03, 'sine', 0.03);
+  else if (k === 'hiss') tone(300, 200, 0.05, 'triangle', 0.04);
 };
 const sClang = () => tone(1200, 900, 0.06, 'square', 0.05);
 const sHouse = () => tone(150, 55, 0.22, 'sawtooth', 0.12);
@@ -573,7 +606,7 @@ const SHOP = {
   might:  { name: '힘', desc: '피해 +5%', max: 5, cost: 90, icon: ['i', 'can'] },
   hp:     { name: '체력', desc: '집 체력 +2', max: 3, cost: 120, icon: ['i', 'churu'] },
   turn:   { name: '회전', desc: '회전 +10%', max: 2, cost: 120, icon: ['i', 'stretch'] },
-  area:   { name: '크기', desc: '크기 +5%', max: 2, cost: 150, icon: ['i', 'cushion'] },
+  area:   { name: '무기 크기', desc: '모든 무기 +5%', max: 2, cost: 150, icon: ['i', 'cushion'] },
   cool:   { name: '쿨다운', desc: '쿨다운 -3%', max: 2, cost: 220, icon: ['i', 'catnip'] },
   greed:  { name: '욕심', desc: '방울 +10%', max: 5, cost: 75, icon: ['s', 'greed'], lock: 'g1m' },
   luck:   { name: '행운', desc: '넷째 카드 +10%', max: 3, cost: 220, icon: ['i', 'clover'] },
@@ -587,7 +620,6 @@ const CATS = {
   calico: { name: '삼색이', start: 'yarn', desc: '행운 +1', price: 750, lock: 'gend' },
 };
 const C_ORDER = Object.keys(CATS);
-const NEW_W = { laser: '레이저', hiss: '하악' }; // 새 무기 — 시험판 7에서 만든다(지금은 도전으로 열리기만)
 const GOALS = [
   { id: 'g1m', name: '1분 버티기', r: { shop: 'greed' } },
   { id: 'g3m', name: '3분 버티기', r: { item: 'comb' } },
@@ -608,14 +640,16 @@ const GOALS = [
   { id: 'gk1000', name: '한 판에 쥐 1,000마리', r: { bells: 200 } },
   { id: 'gk10000', name: '모두 합쳐 쥐 10,000마리', r: { bells: 300 } },
   { id: 'g4wend', name: '무기 넷을 다 들고 엔딩', r: { bells: 200 } },
-  { id: 'gall4', name: '네 진화를 다 보기', r: { mark: true } },
+  { id: 'gevlaser', name: '레이저 쇼 만들기', r: { bells: 100 } },
+  { id: 'gevhiss', name: '대왕 하악 만들기', r: { bells: 100 } },
+  { id: 'gall4', name: '진화를 다 보기', r: { mark: true } },
 ];
 function rewardText(r) {
   if (r.shop) return `상점 「${SHOP[r.shop].name}」`;
   if (r.item) return `물건 「${ITEMS[r.item].name}」`;
   if (r.cat) return `고양이 ${CATS[r.cat].name}`;
   if (r.bells) return `방울 ${r.bells}`;
-  if (r.weapon) return `새 무기 「${NEW_W[r.weapon]}」`;
+  if (r.weapon) return `새 무기 「${WEAPONS[r.weapon].name}」`;
   return '도감 「다 찾음」';
 }
 const SAVE_KEY = 'mg.save6';
@@ -659,6 +693,8 @@ function goalMet(id) {
     case 'gk1000': return kills >= 1000;
     case 'gk10000': return save.totalKills + kills >= 10000;
     case 'g4wend': return endingNow && wCount() === 4;
+    case 'gevlaser': return !!evd.laser;
+    case 'gevhiss': return !!evd.hiss;
     case 'gall4': return W_ORDER.every(w => save.seen.evo[w] || evd[w]);
   }
   return false;
@@ -765,30 +801,53 @@ function catsTap(x, y) {
     return;
   }
 }
+// 상점 · 도감 · 도전 — 맨 위 머리(홈 · 이름 · 숫자) 고정 · 아래 목록은 위아래로 끌어 넘긴다(12/2 대표 「화면 개선」)
+const headH = () => 96 * mk();
+let menuScroll = 0, menuDrag = null;
+const INK2 = '#3b3b37'; // 설명 글 — 연필 회색보다 진하게
+function drawHeader(title, sub, subBell) {
+  const k = mk();
+  ctx.fillStyle = COL.paper; ctx.fillRect(0, 0, W, headH());
+  btnBox(backBtn(), 4801, k, 20);
+  txt(title, W / 2, 10, 30 * k, 700, 'center', COL.ink);
+  if (subBell) { ctx.font = `700 ${22 * k}px ${HAND}`; const tw = ctx.measureText(sub).width; bellIcon(W / 2 - tw / 2 - 12 * k, 61 * k, 18 * k); txt(sub, W / 2 + 6 * k, 49 * k, 22 * k, 700, 'center', COL.ink); }
+  else if (sub) txt(sub, W / 2, 49 * k, 20 * k, 700, 'center', INK2);
+  line(16, headH() - 4, W - 16, headH() - 4, 1.2, COL.faint);
+}
+function scrollMax(contentBottom) { return Math.max(0, contentBottom - (H - 12)); }
+function beginScroll(maxS, top) { top = top || headH(); menuScroll = clamp(menuScroll, 0, maxS); ctx.save(); ctx.beginPath(); ctx.rect(0, top, W, H - top); ctx.clip(); ctx.translate(0, -menuScroll); }
+function endScroll(maxS, top) {
+  top = top || headH();
+  ctx.restore();
+  if (maxS > 4) { const vis = H - top, bar = Math.max(30, vis * vis / (vis + maxS)), y = top + (vis - bar) * (menuScroll / maxS); ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = COL.ink; ctx.fillRect(W - 6, y, 3, bar); ctx.restore(); }
+}
+function lockIcon(x, y, s) { ctx.strokeStyle = COL.ink; ctx.lineWidth = Math.max(1.3, s * 0.12); ctx.beginPath(); ctx.arc(x, y - s * 0.2, s * 0.28, Math.PI, 0); ctx.stroke(); shape([[x - s * 0.42, y - s * 0.2], [x + s * 0.42, y - s * 0.2], [x + s * 0.42, y + s * 0.45], [x - s * 0.42, y + s * 0.45]], true, COL.paper, COL.ink, Math.max(1.3, s * 0.12)); dot(x, y + s * 0.1, s * 0.08, COL.ink); }
+
 function shopLayout() {
-  const k = mk(), pw = Math.min(W - 24, 440 * k), top = 64 * k, rowH = Math.min(64 * k, (H - top - 16) / S_ORDER.length);
-  return { k, rows: S_ORDER.map((id, i) => ({ id, x: (W - pw) / 2, y: top + i * rowH, w: pw, h: rowH - 6 })) };
+  const k = mk(), pw = Math.min(W - 24, 460 * k), top = headH() + 8, rowH = clamp((H - top - 12) / S_ORDER.length, 64 * k, 84 * k);
+  const rows = S_ORDER.map((id, i) => ({ id, x: (W - pw) / 2, y: top + i * rowH, w: pw, h: rowH - 8 }));
+  return { k, rows, bottom: top + rowH * S_ORDER.length };
 }
 function drawShop() {
   paperCover(1);
-  const L = shopLayout(), k = L.k;
-  btnBox(backBtn(), 4901, k, 20);
-  bellCount(W / 2 - 30 * k, 16, save.bells, 24 * k);
+  const L = shopLayout(), k = L.k, maxS = scrollMax(L.bottom);
+  beginScroll(maxS);
   for (const r of L.rows) {
-    const S = SHOP[r.id], lv = sl(r.id), open = opened(S.lock), price = shopPrice(r.id), full = lv >= S.max;
-    ctx.save(); if (!open) ctx.globalAlpha = 0.4;
-    shape(wob([[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]], true, 4910 + S_ORDER.indexOf(r.id), 0.9, 14), true, COL.paper, COL.ink, 1.6);
-    const ic = r.h * 0.62, cy = r.y + r.h / 2;
-    drawIcon(S.icon[0], S.icon[1], r.x + 12 * k + ic / 2, cy, ic, false);
-    txt(S.name, r.x + 20 * k + ic, cy - r.h * 0.38, Math.min(20 * k, r.h * 0.36), 700, 'left', COL.ink);
-    txt(S.desc, r.x + 20 * k + ic, cy + r.h * 0.02, Math.min(14 * k, r.h * 0.26), 400, 'left', COL.graphite);
-    const dg = 11 * k, px0 = r.x + r.w * 0.56, rx = r.x + r.w - 12 * k;
-    if (!open) { txt('도전 · ' + GOALS.find(g => g.id === S.lock).name, rx, cy - 9 * k, 15 * k, 700, 'right', COL.ink); ctx.restore(); continue; }
-    for (let j = 0; j < S.max; j++) { ctx.beginPath(); ctx.arc(px0 + j * dg, cy, 4 * k, 0, TAU); ctx.fillStyle = j < lv ? COL.ink : COL.paper; ctx.fill(); ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.2; ctx.stroke(); }
-    if (full) txt('최대', rx, cy - 10 * k, 18 * k, 700, 'right', COL.graphite);
-    else { txt(String(price), rx, cy - 10 * k, 19 * k, 700, 'right', save.bells >= price ? COL.ink : COL.pencil); ctx.font = `700 ${19 * k}px ${HAND}`; bellIcon(rx - ctx.measureText(String(price)).width - 12 * k, cy + 1 * k, 15 * k); }
-    ctx.restore();
+    const S = SHOP[r.id], lv = sl(r.id), open = opened(S.lock), price = shopPrice(r.id), full = lv >= S.max, can = open && !full && save.bells >= price;
+    shape(wob([[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]], true, 4910 + S_ORDER.indexOf(r.id), 0.9, 14), true, open ? COL.paper : COL.faint, COL.ink, can ? LW * 1.3 : 1.6);
+    const ic = Math.min(r.h * 0.62, 44 * k), cy = r.y + r.h / 2, tx = r.x + 22 * k + ic;
+    ctx.save(); if (!open) ctx.globalAlpha = 0.5; drawIcon(S.icon[0], S.icon[1], r.x + 12 * k + ic / 2, cy, ic, false); ctx.restore();
+    txt(S.name, tx, cy - 24 * k, 23 * k, 700, 'left', COL.ink);
+    txt(S.desc, tx, cy + 3 * k, 17 * k, 400, 'left', INK2);
+    const rx = r.x + r.w - 14 * k;
+    if (!open) { lockIcon(rx - 8 * k, cy - 12 * k, 18 * k); txt('도전 · ' + GOALS.find(g => g.id === S.lock).name, rx, cy + 4 * k, 15 * k, 700, 'right', COL.ink); continue; }
+    const dg = 14 * k, px0 = rx - (S.max - 1) * dg;
+    for (let j = 0; j < S.max; j++) { ctx.beginPath(); ctx.arc(px0 + j * dg, cy + 16 * k, 5 * k, 0, TAU); ctx.fillStyle = j < lv ? COL.ink : COL.paper; ctx.fill(); ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.3; ctx.stroke(); }
+    if (full) txt('최대', rx, cy - 22 * k, 22 * k, 700, 'right', COL.ink);
+    else { txt(String(price), rx, cy - 22 * k, 23 * k, 700, 'right', save.bells >= price ? COL.ink : COL.pencil); ctx.font = `700 ${23 * k}px ${HAND}`; bellIcon(rx - ctx.measureText(String(price)).width - 14 * k, cy - 8 * k, 18 * k); }
   }
+  endScroll(maxS);
+  drawHeader('상점', String(save.bells), true);
 }
 function shopBuy(id) {
   const S = SHOP[id];
@@ -796,67 +855,124 @@ function shopBuy(id) {
   save.bells -= shopPrice(id); save.shop[id] = sl(id) + 1; writeSave(); applyStats(); sPick();
   return true;
 }
-function shopTap(x, y) { for (const r of shopLayout().rows) if (inRect(x, y, r)) { shopBuy(r.id); return; } }
+function shopTap(x, y) { for (const r of shopLayout().rows) if (inRect(x, y + menuScroll, r)) { shopBuy(r.id); return; } }
 const MOUSE_ORDER = ['basic', 'fast', 'fat', 'shield', 'burrow', 'thief', 'elite', 'midboss', 'king'];
-function bookCells() { // 도감 — 무기 6(새 둘은 잠김) · 물건 9 · 진화 4 · 쥐 9 · 고양이 4
-  const k = mk(), cell = 46 * k, perRow = Math.max(4, Math.floor((Math.min(W, 520 * k) - 24) / cell)), x0 = (W - perRow * cell) / 2 + cell / 2;
+function bookCells() { // 도감 — 무기 · 물건 · 진화 · 쥐 · 고양이 · 본 것만 그림과 이름
+  const k = mk(), cell = 66 * k, perRow = Math.max(4, Math.floor((Math.min(W, 560 * k) - 24) / cell)), x0 = (W - perRow * cell) / 2 + cell / 2;
   const secs = [
-    ['무기', W_ORDER.map(id => ({ kind: 'w', id, seen: !!save.seen.w[id] })).concat(Object.keys(NEW_W).map(id => ({ kind: 'nw', id, seen: false })))],
+    ['무기', W_ORDER.map(id => ({ kind: 'w', id, seen: !!save.seen.w[id] }))],
     ['물건', I_ORDER.map(id => ({ kind: 'i', id, seen: !!save.seen.i[id] }))],
     ['진화', W_ORDER.map(id => ({ kind: 'e', id, seen: !!save.seen.evo[id] }))],
     ['쥐', MOUSE_ORDER.map(id => ({ kind: 'm', id, seen: !!save.seen.mouse[id] }))],
     ['고양이', C_ORDER.map(id => ({ kind: 'c', id, seen: !!save.cats[id] }))],
   ];
-  const out = []; let y = 64 * k;
+  const out = []; let y = headH() + 10 * k, seen = 0, total = 0;
   for (const [label, items] of secs) {
-    out.push({ label, y }); y += 22 * k;
-    items.forEach((it, i) => { if (i && i % perRow === 0) y += cell; out.push({ ...it, x: x0 + (i % perRow) * cell, y: y + cell / 2, r: cell * 0.42 }); });
-    y += cell + 6 * k;
+    const n = items.filter(it => it.seen).length; seen += n; total += items.length;
+    out.push({ label: `${label}  ${n} / ${items.length}`, y }); y += 30 * k;
+    items.forEach((it, i) => { if (i && i % perRow === 0) y += cell + 8 * k; out.push({ ...it, x: x0 + (i % perRow) * cell, y: y + cell * 0.4, r: cell * 0.34 }); });
+    y += cell + 18 * k;
   }
-  return { k, cells: out, bottom: y };
+  return { k, cells: out, bottom: y, seen, total };
 }
 function cellName(c) {
   if (c.kind === 'w') return WEAPONS[c.id].name;
-  if (c.kind === 'nw') return NEW_W[c.id] + (save.goals[c.id === 'laser' ? 'gevo2' : 'gend2c'] ? ' · 다음 시험판' : '');
   if (c.kind === 'i') return ITEMS[c.id].name;
   if (c.kind === 'e') return `${WEAPONS[c.id].evo} = ${WEAPONS[c.id].name} + ${ITEMS[WEAPONS[c.id].partner].name}`;
   if (c.kind === 'm') return { basic: '보통 쥐', fast: '빠른 쥐', fat: '뚱뚱 쥐', shield: '방패 쥐', burrow: '땅굴 쥐', thief: '치즈 도둑', elite: '엘리트 쥐', midboss: '중간 대장', king: '쥐 왕' }[c.id];
   return CATS[c.id].name;
 }
+function shortName(c) {
+  if (c.kind === 'e') return WEAPONS[c.id].evo;
+  if (c.kind === 'm') return cellName(c);
+  return c.kind === 'w' ? WEAPONS[c.id].name : c.kind === 'i' ? ITEMS[c.id].name : CATS[c.id].name;
+}
 function drawBook() {
   paperCover(1);
-  const B = bookCells(), k = B.k;
-  btnBox(backBtn(), 5001, k, 20);
-  if (save.goals.gall4) txt('다 찾음', W / 2, 18, 20 * k, 700, 'center', COL.jelly);
+  const B = bookCells(), k = B.k, maxS = scrollMax(B.bottom + (bookSel ? 30 * k : 0));
+  beginScroll(maxS);
   for (const c of B.cells) {
-    if (c.label) { txt(c.label, Math.max(16, W / 2 - 250 * k), c.y, 16 * k, 700, 'left', COL.graphite); continue; }
-    if (!c.seen) { ctx.save(); ctx.setLineDash([3, 4]); shape(ell(c.x, c.y, c.r * 0.8, c.r * 0.8, 0, 5010, 0.5, 12), true, null, COL.pencil, 1.3); ctx.restore(); txt('?', c.x, c.y - 10 * k, 18 * k, 700, 'center', COL.pencil); continue; }
-    if (c.kind === 'w' || c.kind === 'i') drawIcon(c.kind, c.id, c.x, c.y, c.r * 1.2, false);
-    else if (c.kind === 'e') drawIcon('w', c.id, c.x, c.y, c.r * 1.2, true);
-    else if (c.kind === 'm') { const T = TYPES[c.id], sc = Math.min(1.4, c.r * 0.85 / (T.rx * U * MOUSE_SCALE)); drawMouse({ id: 9000 + MOUSE_ORDER.indexOf(c.id), type: c.id, walk: 0, flash: 0, shield: T.shield || 0, mound: 0, hp: 1, maxHp: 1 }, c.x, c.y, 0, false, undefined, sc); }
-    else withBuild(null, () => drawBigHouse(c.x, c.y + c.r * 0.15, c.r * 0.6, -Math.PI / 2, { cat: c.id }));
-    if (bookSel && bookSel.kind === c.kind && bookSel.id === c.id) { ctx.strokeStyle = COL.jelly; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, TAU); ctx.stroke(); }
+    if (c.label) { txt(c.label, Math.max(16, W / 2 - 270 * k), c.y, 20 * k, 700, 'left', COL.ink); continue; }
+    if (!c.seen) { ctx.save(); ctx.setLineDash([3, 4]); shape(ell(c.x, c.y, c.r * 0.8, c.r * 0.8, 0, 5010, 0.5, 12), true, null, COL.pencil, 1.3); ctx.restore(); txt('?', c.x, c.y - 11 * k, 20 * k, 700, 'center', COL.pencil); continue; }
+    if (c.kind === 'w' || c.kind === 'i') drawIcon(c.kind, c.id, c.x, c.y, c.r * 1.25, false);
+    else if (c.kind === 'e') drawIcon('w', c.id, c.x, c.y, c.r * 1.25, true);
+    else if (c.kind === 'm') { const T = TYPES[c.id], sc = Math.min(1.3, c.r * 0.95 / ((T.rx + 10) * U * MOUSE_SCALE)); drawMouse({ id: 9000 + MOUSE_ORDER.indexOf(c.id), type: c.id, walk: 0, flash: 0, shield: T.shield || 0, mound: 0, hp: 1, maxHp: 1 }, c.x + 8 * U * MOUSE_SCALE * sc, c.y, 0, false, undefined, sc); } // 꼬리까지 칸 안에
+    else withBuild(null, () => drawBigHouse(c.x, c.y + c.r * 0.15, c.r * 0.62, -Math.PI / 2, { cat: c.id }));
+    ctx.font = `700 ${13 * k}px ${HAND}`;
+    const nm = wrapText(shortName(c), c.r * 2.9);
+    nm.slice(0, 2).forEach((l, n) => txt(l, c.x, c.y + c.r + 4 * k + n * 14 * k, 13 * k, 700, 'center', COL.ink));
+    if (bookSel && bookSel.kind === c.kind && bookSel.id === c.id) { ctx.strokeStyle = COL.jelly; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 1.05, 0, TAU); ctx.stroke(); }
   }
-  if (bookSel) txtO(cellName(bookSel), W / 2, Math.min(H - 40 * k, B.bottom + 4 * k), 18 * k, 700, COL.ink);
+  endScroll(maxS);
+  drawHeader('도감', save.goals.gall4 ? '다 찾음' : `${B.seen} / ${B.total}`);
+  if (bookSel) { const y = H - 34 * k; ctx.fillStyle = COL.paper; ctx.fillRect(0, y - 8 * k, W, 42 * k); txtO(cellName(bookSel), W / 2, y, 18 * k, 700, COL.ink); }
 }
 function bookTap(x, y) {
   bookSel = null;
-  for (const c of bookCells().cells) if (!c.label && c.seen && Math.hypot(x - c.x, y - c.y) <= c.r) { bookSel = c; return; }
+  for (const c of bookCells().cells) if (!c.label && c.seen && Math.hypot(x - c.x, y + menuScroll - c.y) <= c.r * 1.3) { bookSel = c; return; }
+}
+function rewardIcon(r, x, y, sz) { // 도전 보상 — 글 대신 그림
+  if (r.bells) bellIcon(x, y, sz * 0.8);
+  else if (r.cat) withBuild(null, () => drawBigHouse(x, y + sz * 0.08, sz * 0.36, -Math.PI / 2, { cat: r.cat }));
+  else if (r.item) drawIcon('i', r.item, x, y, sz, false);
+  else if (r.shop) drawIcon(SHOP[r.shop].icon[0], SHOP[r.shop].icon[1], x, y, sz, false);
+  else if (r.weapon) drawIcon('w', r.weapon, x, y, sz, false);
+  else txt('★', x, y - sz * 0.45, sz * 0.9, 700, 'center', COL.jelly);
+}
+function rewardShort(r) {
+  if (r.bells) return String(r.bells);
+  if (r.cat) return CATS[r.cat].name;
+  if (r.item) return ITEMS[r.item].name;
+  if (r.shop) return SHOP[r.shop].name;
+  if (r.weapon) return WEAPONS[r.weapon].name;
+  return '다 찾음';
+}
+// 도전 분류 — 전체 | 버티기 | 쥐 | 진화 | 고양이(12/2 대표 「도전도 도감처럼 분류 … 전체 | 분류」)
+const GOAL_CAT = { g1m: 'survive', g3m: 'survive', g5m: 'survive', gend: 'survive', g4wend: 'survive',
+  gmid: 'mice', gk1000: 'mice', gk10000: 'mice',
+  gevo: 'evo', gevcannon: 'evo', gevclaw: 'evo', gevyarn: 'evo', gevbone: 'evo', gevlaser: 'evo', gevhiss: 'evo', gevo2: 'evo', gall4: 'evo',
+  gbone5: 'cats', gend2c: 'cats', gendtux: 'cats', gendmack: 'cats', gendcalico: 'cats' };
+const G_TABS = [['all', '전체'], ['survive', '버티기'], ['mice', '쥐'], ['evo', '진화'], ['cats', '고양이']];
+let goalsTab = 'all';
+function goalsTabs() {
+  const k = mk(), gap = 6 * k, pw = Math.min(W - 24, 500 * k), bw = (pw - gap * (G_TABS.length - 1)) / G_TABS.length, x0 = (W - pw) / 2, y = headH() + 4 * k;
+  return G_TABS.map(([key, text], i) => ({ key, text, x: x0 + i * (bw + gap), y, w: bw, h: 38 * k }));
+}
+const goalsTop = () => headH() + 50 * mk();
+function goalsLayout() {
+  const k = mk(), rowH = 50 * k, rows = []; let y = goalsTop() + 4 * k;
+  for (const [key, text] of G_TABS.slice(1)) {
+    if (goalsTab !== 'all' && goalsTab !== key) continue;
+    const gs = GOALS.filter(g => GOAL_CAT[g.id] === key);
+    if (goalsTab === 'all') { rows.push({ label: `${text}  ${gs.filter(g => save.goals[g.id]).length} / ${gs.length}`, y }); y += 32 * k; }
+    for (const g of gs) { rows.push({ g, y }); y += rowH; }
+    y += 12 * k;
+  }
+  return { k, rowH, rows, bottom: y };
 }
 function drawGoals() {
   paperCover(1);
-  const k = mk(), top = 60 * k, rowH = Math.min(34 * k, (H - top - 12) / GOALS.length), pw = Math.min(W - 24, 480 * k), x0 = (W - pw) / 2;
-  btnBox(backBtn(), 5101, k, 20);
-  txt(`${GOALS.filter(g => save.goals[g.id]).length} / ${GOALS.length}`, W / 2, 18, 20 * k, 700, 'center', COL.ink);
-  const fs = Math.min(16 * k, rowH * 0.5);
-  GOALS.forEach((g, i) => {
-    const y = top + i * rowH, done = !!save.goals[g.id], cy = y + rowH / 2;
-    shape(wob([[x0, cy - fs * 0.5], [x0 + fs, cy - fs * 0.5], [x0 + fs, cy + fs * 0.5], [x0, cy + fs * 0.5]], true, 5110 + i, 0.5, 6), true, COL.paper, COL.ink, 1.3);
-    if (done) { line(x0 + fs * 0.2, cy, x0 + fs * 0.45, cy + fs * 0.3, 2.2, COL.ink); line(x0 + fs * 0.45, cy + fs * 0.3, x0 + fs * 0.95, cy - fs * 0.45, 2.2, COL.ink); }
-    txt(g.name, x0 + fs * 1.6, cy - fs * 0.55, fs, 700, 'left', done ? COL.graphite : COL.ink);
-    txt(rewardText(g.r), x0 + pw, cy - fs * 0.5, fs * 0.88, 400, 'right', COL.graphite);
+  const G = goalsLayout(), k = G.k, pw = Math.min(W - 24, 500 * k), x0 = (W - pw) / 2, top = goalsTop(), maxS = scrollMax(G.bottom), fs = 18 * k;
+  beginScroll(maxS, top);
+  G.rows.forEach((r, i) => {
+    if (r.label) { txt(r.label, x0, r.y + 4 * k, 20 * k, 700, 'left', COL.ink); return; }
+    const g = r.g, done = !!save.goals[g.id], cy = r.y + G.rowH / 2, bx = 22 * k;
+    line(x0, r.y, x0 + pw, r.y, 1, COL.faint);
+    shape(wob([[x0, cy - bx / 2], [x0 + bx, cy - bx / 2], [x0 + bx, cy + bx / 2], [x0, cy + bx / 2]], true, 5110 + GOALS.indexOf(g), 0.5, 6), true, done ? COL.ink : COL.paper, COL.ink, 1.4);
+    if (done) { line(x0 + bx * 0.2, cy, x0 + bx * 0.45, cy + bx * 0.28, 2.4, COL.paper); line(x0 + bx * 0.45, cy + bx * 0.28, x0 + bx * 0.85, cy - bx * 0.32, 2.4, COL.paper); }
+    txt(g.name, x0 + bx + 12 * k, cy - fs * 0.58, fs, 700, 'left', done ? COL.pencil : COL.ink);
+    ctx.save(); if (done) ctx.globalAlpha = 0.45;
+    ctx.font = `700 ${16 * k}px ${HAND}`; const rs = rewardShort(g.r), rw = ctx.measureText(rs).width;
+    txt(rs, x0 + pw, cy - 16 * k * 0.58, 16 * k, 700, 'right', COL.ink);
+    rewardIcon(g.r, x0 + pw - rw - 18 * k, cy, 24 * k);
+    ctx.restore();
   });
+  endScroll(maxS, top);
+  ctx.fillStyle = COL.paper; ctx.fillRect(0, headH() - 2, W, top - headH() + 2);
+  for (const b of goalsTabs()) { const on = goalsTab === b.key; choiceBox(b, on, k, on, 17); }
+  drawHeader('도전', `${GOALS.filter(g => save.goals[g.id]).length} / ${GOALS.length}`);
 }
+function goalsTap(x, y) { for (const b of goalsTabs()) if (inRect(x, y, b)) { goalsTab = b.key; menuScroll = 0; sPick(); return; } }
 function drawMenu() {
   if (menu === 'cats') drawCats();
   else if (menu === 'shop') drawShop();
@@ -864,12 +980,13 @@ function drawMenu() {
   else if (menu === 'goals') drawGoals();
   else drawHome();
 }
-function goMenu(m) { menu = m; bookSel = null; if (m === 'cats') save.dot.start = false; else if (m !== 'home') save.dot[m] = false; writeSave(); }
+function goMenu(m) { menu = m; bookSel = null; menuScroll = 0; if (m === 'cats') save.dot.start = false; else if (m !== 'home') save.dot[m] = false; writeSave(); }
 function menuTap(x, y) {
   if (menu !== 'home') { if (inRect(x, y, backBtn())) { goMenu('home'); return; } }
   if (menu === 'cats') catsTap(x, y);
   else if (menu === 'shop') shopTap(x, y);
   else if (menu === 'book') bookTap(x, y);
+  else if (menu === 'goals') goalsTap(x, y);
   else if (menu === 'home') { for (const b of homeButtons()) if (inRect(x, y, b)) { goMenu(b.key === 'start' ? 'cats' : b.key); sPick(); return; } }
 }
 function endButtons(top) {
@@ -888,7 +1005,7 @@ function resetRun() {
   level = 1; xp = 0; wpn = { [CATS[runCat].start]: 1 }; itm = {}; evd = {}; picking = null; chestOpen = null; banner = null; housePop = 0; // 고양이마다 시작 무기가 다르다
   midSpawned = false; eliteSpawned = [false, false, false]; kingSpawned = false; burstT = 0; thiefT = 0; kingT = 0;
   bomb = 0; bombs = []; swipes = []; yarns = []; bones = []; chests = []; scratches = [];
-  clawT = 0.5; yarnT = 0.8; boneT = 0.6;
+  clawT = 0.5; yarnT = 0.8; boneT = 0.6; laserT = 0.7; hissT = 0.9; dots = []; waves = [];
   applyStats(); hp = maxHp;
   mice = []; shotsArr = []; jellies = []; corpses = []; bursts = [];
   spawnAcc = 0.6; fireCd = 0.3; hurt = 0; hitStop = 0; shake = 0;
@@ -948,7 +1065,7 @@ function spawnBurst() { // 쥐 떼 — 한 방향에서 줄지어
 const needXp = () => Math.round(4 + 2 * level + 0.6 * level * level);
 function offerPool() {
   const pool = [];
-  for (const id of W_ORDER) { const L = wl(id); if (L === 0 && wCount() < SLOTS) pool.push({ kind: 'w', id, w: 1.5 }); else if (L > 0 && L < 5) pool.push({ kind: 'w', id, w: 3 }); }
+  for (const id of W_ORDER) { if (!opened(WEAPONS[id].lock)) continue; const L = wl(id); if (L === 0 && wCount() < SLOTS) pool.push({ kind: 'w', id, w: 1.5 }); else if (L > 0 && L < 5) pool.push({ kind: 'w', id, w: 3 }); }
   for (const id of I_ORDER) { if (!opened(ITEMS[id].lock)) continue; const L = il(id); if (L === 0 && iCount() < SLOTS) pool.push({ kind: 'i', id, w: 1 }); else if (L > 0 && L < ITEMS[id].max) pool.push({ kind: 'i', id, w: 1.5 }); }
   return pool;
 }
@@ -1013,10 +1130,10 @@ function damage(m, amount0, src) {
   if (m.shield > 0 && src.kind !== 'bomb') { m.shield--; m.flash = 0.08; sClang(); return; } // 방패는 위에서 떨어지는 폭탄 말고는 다 막는다
   m.hp -= amount0;
   if (KIND_W[src.kind]) sHit(src.kind);
-  if (src.kind === 'yarn' || src.kind === 'bone') { const [mx, my] = mpos(m); bursts.push({ x: mx, y: my, life: 0.16, max: 0.16, seed: m.id + 7, n: 4, r0: TYPES[m.type].r * U * 0.5, col: wc(src.kind) }); }
+  if (src.kind === 'yarn' || src.kind === 'bone' || src.kind === 'laser') { const [mx, my] = mpos(m); bursts.push({ x: mx, y: my, life: 0.16, max: 0.16, seed: m.id + 7, n: 4, r0: TYPES[m.type].r * U * 0.5, col: wc(src.kind) }); }
   if (m.hp <= 0) { kill(m, src.a !== undefined ? src.a : m.a, src.kind); return; }
   m.flash = 0.09;
-  m.d += (src.kind === 'yarn' ? 14 : 8) * U * (T.boss ? 0.15 : 1); // 모든 무기에 약한 밀어내기 · 털뭉치는 크게 튕긴다
+  m.d += (src.kind === 'yarn' ? 14 : src.kind === 'hiss' ? 12 : 8) * U * (T.boss ? 0.15 : 1); // 모든 무기에 약한 밀어내기 · 털뭉치는 크게 튕긴다
   if (il('sticky')) { m.slowT = 1.2; m.slowF = Math.max(m.slowF || 0, 0.25 + 0.08 * il('sticky')); }
 }
 function kill(m, a, kind) {
@@ -1151,6 +1268,34 @@ function updateBones(dt) {
   }
   bones = bones.filter(b => !b.dead);
 }
+function fireLaser(s) { // 레이저 — 포신 끝에서 점이 뻗어 나간다(빔 = 포신에서 점까지)
+  for (let i = 0; i < s.count; i++) dots.push({ a0: aim + (i - (s.count - 1) / 2) * 0.22, a: aim, d: HR + 20 * U, t: 0, dmg: s.dmg, r: s.r, speed: s.speed * U, sweep: s.sweep, ph: Math.random() * TAU, hit: new Set(), x: CX, y: CY });
+  sLaser();
+}
+function updateDots(dt) {
+  for (const p of dots) {
+    p.t += dt; p.d += p.speed * dt;
+    p.a = p.a0 + (p.sweep ? Math.sin(p.t * 9 + p.ph) * p.sweep : 0);
+    p.x = CX + Math.cos(p.a) * p.d; p.y = CY + Math.sin(p.a) * p.d;
+    if (p.d > R) { p.dead = true; continue; }
+    for (const m of mice) {
+      if (m.dead || m.mound > 0 || p.hit.has(m.id)) continue;
+      const [mx, my] = mpos(m), rr = p.r + TYPES[m.type].r * U * 0.8;
+      if ((mx - p.x) ** 2 + (my - p.y) ** 2 < rr * rr) { p.hit.add(m.id); damage(m, p.dmg, { kind: 'laser', a: p.a }); }
+    }
+  }
+  dots = dots.filter(p => !p.dead);
+}
+function doHiss(h) { // 하악 — 앞쪽 부채꼴 소리 물결 · 맞은 쥐는 잠깐 멈춤(대장은 짧게)
+  for (const m of mice) {
+    if (m.dead || m.mound > 0 || m.d > h.reach + TYPES[m.type].r * U) continue;
+    if (h.arc < TAU - 0.01 && Math.abs(wrapPi(m.a - aim)) > h.arc / 2) continue;
+    m.stunT = Math.max(m.stunT || 0, h.stun * (TYPES[m.type].boss ? 0.3 : 1));
+    damage(m, h.dmg, { kind: 'hiss', a: m.a });
+  }
+  waves.push({ a: aim, arc: h.arc, reach: h.reach, life: 0.45, col: wc('hiss') });
+  sHiss();
+}
 function useBomb() {
   if (bomb < 1 || state !== 'play' || picking || chestOpen) return;
   bomb -= 1;
@@ -1179,6 +1324,7 @@ function updateMice(dt) {
     const T = TYPES[m.type];
     if (m.flash > 0) m.flash -= dt;
     if (m.mound > 0) { m.mound -= dt; continue; }
+    if (m.stunT > 0 && !m.flee) { m.stunT -= dt; continue; } // 하악 — 잠깐 멈춤
     if (m.flee) { m.d += 140 * U * dt; m.walk += dt * 10; if (m.d > edgeDist(m.a) + 60 * U) m.dead = true; continue; }
     let f = 1;
     if (m.slowT > 0) { m.slowT -= dt; f *= 1 - m.slowF * (T.boss ? 0.5 : 1); if (m.slowT <= 0) m.slowF = 0; }
@@ -1219,7 +1365,9 @@ function play(dt) {
   if (wl('claw')) { clawT -= dt; if (clawT <= 0) { const c = clawS(); clawT = c.cd; doClaw(c); } }
   if (wl('yarn')) { yarnT -= dt; if (yarnT <= 0) { const y = yarnS(); yarnT = y.cd; throwYarn(y); } }
   if (wl('bone')) { boneT -= dt; if (boneT <= 0) { const s = boneS(); boneT = s.cd; throwBones(s); } }
-  updateShots(dt); updateYarns(dt); updateBones(dt);
+  if (wl('laser')) { laserT -= dt; if (laserT <= 0) { const s = laserS(); laserT = s.cd; fireLaser(s); } }
+  if (wl('hiss')) { hissT -= dt; if (hissT <= 0) { const h = hissS(); hissT = h.cd; doHiss(h); } }
+  updateShots(dt); updateYarns(dt); updateBones(dt); updateDots(dt);
   for (const b of bombs) { if (b.delay > 0) { b.delay -= dt; continue; } b.t += dt; if (!b.done && b.t >= b.fall) { b.done = true; explode(b); } }
   bombs = bombs.filter(b => !b.done);
   for (const c of chests) { // 상자 — 집으로 날아와 열린다
@@ -1246,6 +1394,8 @@ function update(dt) {
   bursts = bursts.filter(b => b.life > 0);
   for (const s of swipes) s.life -= dt;
   swipes = swipes.filter(s => s.life > 0);
+  for (const w of waves) w.life -= dt;
+  waves = waves.filter(w => w.life > 0);
   for (const s of toasts) s.life -= dt;
   toasts = toasts.filter(s => s.life > 0);
   for (const s of scratches) s.life -= dt;
@@ -1591,6 +1741,26 @@ function draw() {
     }
     ctx.restore();
   }
+  for (const w of waves) { // 하악 — 퍼지는 소리 물결 셋
+    const f = 1 - w.life / 0.45;
+    ctx.save(); ctx.globalAlpha = Math.min(1, w.life / 0.2);
+    for (let k = 0; k < 3; k++) {
+      const rr = HR + (w.reach - HR) * Math.min(1, f * 1.3 - k * 0.15);
+      if (rr <= HR) continue;
+      ctx.strokeStyle = w.col; ctx.lineWidth = (w.arc >= TAU - 0.01 ? 2.6 : 4) * UB; // 한 바퀴(진화)는 가늘게 — 집을 덮지 않게 ctx.beginPath(); ctx.arc(CX, CY, rr, w.a - w.arc / 2, w.a + w.arc / 2); ctx.stroke();
+      ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.2 * UB; ctx.beginPath(); ctx.arc(CX, CY, rr, w.a - w.arc / 2, w.a + w.arc / 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for (const p of dots) { // 레이저 — 포신 끝에서 점까지 빔 · 점은 형광펜처럼
+    const bx = CX + Math.cos(aim) * (HR + 20 * U), by = CY + Math.sin(aim) * (HR + 20 * U), col = wc('laser');
+    ctx.save(); ctx.globalAlpha = 0.55; line(bx, by, p.x, p.y, 2.2 * UB, col); ctx.restore();
+    dot(p.x, p.y, p.r, col); ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.stroke();
+  }
+  for (const m of mice) if (m.stunT > 0 && !m.mound) { // 멈춘 쥐 — 머리 위 물결 두 줄
+    const [x, y] = mpos(m), r0 = TYPES[m.type].r * U;
+    for (let k = 0; k < 2; k++) shape(wob([[x - r0 * 0.6, y - r0 * (1.3 + k * 0.4)], [x - r0 * 0.2, y - r0 * (1.5 + k * 0.4)], [x + r0 * 0.2, y - r0 * (1.3 + k * 0.4)], [x + r0 * 0.6, y - r0 * (1.5 + k * 0.4)]], false, m.id + k, 0.3, 4), false, null, wc('hiss'), 2 * UB);
+  }
   for (const s of scratches) { // 쥐 위 긁힌 자국 세 줄
     ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a + Math.PI / 2 + 0.5); ctx.globalAlpha = Math.min(1, s.life / 0.2);
     for (let k = -1; k <= 1; k++) { line(k * s.sz * 0.35 - s.sz * 0.5, -s.sz * 0.15 * k - s.sz * 0.1, k * s.sz * 0.35 + s.sz * 0.5, -s.sz * 0.15 * k + s.sz * 0.1, 4.5 * UB, s.col); line(k * s.sz * 0.35 - s.sz * 0.45, -s.sz * 0.15 * k - s.sz * 0.09, k * s.sz * 0.35 + s.sz * 0.45, -s.sz * 0.15 * k + s.sz * 0.09, 1.3 * UB, COL.ink); }
@@ -1645,7 +1815,7 @@ cv.addEventListener('pointerdown', e => {
   if (chestOpen) { closeChest(); return; }
   if (picking) { const L = pickLayout(); if (L.reroll && inRect(x, y, L.reroll)) { rerollCards(); return; } L.rects.forEach((b, i) => { if (inRect(x, y, b)) choose(i); }); return; }
   if (state === 'end') { if (clock - endAt >= (endingNow ? 1.8 : 0.9)) endTap(x, y); return; }
-  if (state === 'title') { menuTap(x, y); return; }
+  if (state === 'title') { menuDrag = { id: e.pointerId, x, y, s0: menuScroll, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; } // 메뉴는 손을 뗄 때 누른 것으로(끌면 넘기기)
   {
     const bg = bombGeom();
     if (e.button === 2 || Math.hypot(x - bg.x, y - bg.y) <= bg.zone) { useBomb(); return; }
@@ -1660,14 +1830,16 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const [x, y] = pos(e);
+  if (menuDrag && e.pointerId === menuDrag.id) { const dy = y - menuDrag.y; if (Math.abs(dy) > 8) menuDrag.moved = true; if (menuDrag.moved && ['shop', 'book', 'goals'].includes(menu)) menuScroll = Math.max(0, menuDrag.s0 - dy); if (e.pointerType === 'mouse') cur = { x, y, down: true }; return; }
   if (e.pointerType === 'mouse') { cur = { x, y, down: cur ? cur.down : false }; if (state !== 'end' && !settingsOpen && !picking && !chestOpen) { mouseAim = true; aimT = Math.atan2(y - CY, x - CX); } return; }
   if (!stick || e.pointerId !== stick.id) return;
   stick.x = x; stick.y = y;
   stickAim(x, y);
 });
 const release = e => { if (e.pointerType === 'mouse' && cur) cur.down = false; if (stick && e.pointerId === stick.id) stick = null; };
-cv.addEventListener('pointerup', release);
-cv.addEventListener('pointercancel', release);
+cv.addEventListener('pointerup', e => { if (menuDrag && e.pointerId === menuDrag.id) { const d = menuDrag; menuDrag = null; if (!d.moved && state === 'title') menuTap(d.x, d.y); } release(e); });
+cv.addEventListener('pointercancel', e => { menuDrag = null; release(e); });
+cv.addEventListener('wheel', e => { if (state === 'title' && ['shop', 'book', 'goals'].includes(menu)) { menuScroll = Math.max(0, menuScroll + e.deltaY); e.preventDefault(); } }, { passive: false });
 cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cur = null; });
 addEventListener('keydown', e => {
   const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
