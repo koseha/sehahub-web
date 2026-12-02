@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>쥐 막기 시험판</title>
+<title>냥성 시험판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
@@ -26,7 +26,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="쥐 막기 게임 화면"></canvas>
+<canvas id="c" aria-label="냥성 게임 화면"></canvas>
 <script>
 (() => {
 'use strict';
@@ -762,7 +762,7 @@ function drawHome() {
   paperCover(1);
   const k = mk(), portrait = H > W * 1.15;
   bellCount(W / 2 - 30 * k, 16, save.bells, 24 * k);
-  txt('쥐 막기', W / 2, 52 * k, 40 * k, 700, 'center', COL.ink);
+  txt('냥성', W / 2, 52 * k, 40 * k, 700, 'center', COL.ink);
   const hr = portrait ? clamp(W * 0.19, 50, 110) : clamp(H * 0.15, 50, 100), hy = Math.max(110 * k + hr * 1.9, H * (portrait ? 0.42 : 0.45));
   withBuild(save.best, () => drawBigHouse(W / 2, hy + Math.sin(clock * 2) * 3, hr, aim, { cat: save.cat }));
   for (const b of homeButtons()) { btnBox(b, 4700 + b.x, k, 24); if (save.dot[b.key]) dotMark(b.x + b.w - 8, b.y + 8); }
