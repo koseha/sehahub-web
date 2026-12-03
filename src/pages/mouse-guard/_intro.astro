@@ -29,7 +29,7 @@ const LANG_NAMES: Record<Lang, string> = { ko: "한국어", en: "English", ja: "
 const TEXT = {
   ko: {
     name: "냥성",
-    one: ["가운데 고양이집을 사방에서 몰려오는 쥐 떼에게서 지키는 게임.", "스틱으로 포신을 돌리면 모든 무기가 그쪽으로 나가요."],
+    one: ["쥐 떼로부터 냥성 지키기!"],
     shots: [
       { cap: "쥐 떼", alt: "쥐 떼가 몰려오고 고양이집의 무기들이 포신 쪽으로 나가는 화면" },
       { cap: "레벨 업", alt: "레벨 업 — 무기와 물건 카드 셋 중 하나를 고르는 화면" },
@@ -37,7 +37,7 @@ const TEXT = {
       { cap: "엔딩", alt: "엔딩 — 그 판의 최종 집과 기록" },
     ],
     facts: [
-      { k: "되는 기기", v: "iPhone · iPad (iOS 15.0 이상)" },
+      { k: "지원 기기", v: "iPhone · iPad (iOS 15.0 이상)" },
       { k: "출시 소식", v: "App Store — 준비하고 있어요" },
     ],
     support: "지원",
@@ -45,7 +45,7 @@ const TEXT = {
   },
   en: {
     name: "Catsle",
-    one: ["Defend the cat house in the middle from mice coming from every side.", "Turn the stick and every weapon fires that way."],
+    one: ["Defend Catsle from the mice!"],
     shots: [
       { cap: "Mice", alt: "Mice swarm in while the cat house's weapons fire toward the cannon" },
       { cap: "Level up", alt: "Level up — pick one of three weapon and item cards" },
@@ -61,7 +61,7 @@ const TEXT = {
   },
   ja: {
     name: "キャッツル",
-    one: ["真ん中のネコの家を、四方八方から押し寄せるネズミから守るゲーム。", "スティックを回せば、すべての武器がその方向へ。"],
+    one: ["ネズミの大群からキャッツルを守れ！"],
     shots: [
       { cap: "ネズミの大群", alt: "ネズミの大群が押し寄せ、ネコの家の武器が砲の向きへ飛ぶ画面" },
       { cap: "レベルアップ", alt: "レベルアップ — 武器とアイテムのカード3枚から1枚を選ぶ画面" },
@@ -135,7 +135,7 @@ const TEXT = {
     --jelly: #f3a2b6;
     max-width: 960px;
     margin: 0 auto;
-    padding: 18px 20px 72px;
+    padding: 18px 20px 104px;
   }
   .langs {
     display: flex;
@@ -161,7 +161,7 @@ const TEXT = {
     align-items: center;
     text-align: center;
     gap: 14px;
-    margin-top: 18px;
+    margin-top: 40px;
   }
   .icon {
     width: 112px;
@@ -175,17 +175,20 @@ const TEXT = {
     font-weight: 900;
     line-height: 1.05;
   }
+  /* 한 줄 소개 — 게임 손글씨로 살짝 기울여 */
   .one {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: clamp(16px, 4.2vw, 20px);
-    font-weight: 500;
-    max-width: 32em;
-    line-height: 1.55;
+    margin: 22px 0 10px;
+    font-family: "MG Hand", "Wanted Sans Variable", system-ui, sans-serif;
+    font-size: clamp(28px, 7.4vw, 40px);
+    font-weight: 700;
+    line-height: 1.3;
+    transform: rotate(-2deg);
     text-wrap: balance;
   }
   .one:lang(ja) {
+    font-family: "MG Hand JA", "Wanted Sans Variable", system-ui, sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
     word-break: auto-phrase;
   }
   .shots {
@@ -193,7 +196,7 @@ const TEXT = {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 18px;
-    margin-top: 44px;
+    margin-top: 76px;
   }
   @media (min-width: 900px) {
     .shots {
@@ -223,7 +226,7 @@ const TEXT = {
     font-weight: 800;
   }
   .facts {
-    margin-top: 52px;
+    margin-top: 72px;
     padding: 18px 22px 20px;
     background: #fff;
     border: 2.5px solid var(--ink);
@@ -256,7 +259,7 @@ const TEXT = {
     flex-direction: column;
     align-items: center;
     gap: 22px;
-    margin-top: 52px;
+    margin-top: 72px;
   }
   .links {
     display: flex;

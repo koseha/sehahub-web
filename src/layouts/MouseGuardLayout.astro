@@ -57,6 +57,21 @@ const fullTitle = `${title} | sehahub`
     font-style: normal;
     font-display: swap;
   }
+  /* 한 줄 소개만 게임 글꼴(손글씨 · 게임 제목과 같은 Gaegu · 일본어는 Yomogi) — 그 줄 글자만 남긴 조각이다. 글을 바꾸면 조각을 다시 만든다 · SIL OFL 1.1(public/fonts/mouse-guard/OFL-*.txt) */
+  @font-face {
+    font-family: "MG Hand";
+    src: url("/fonts/mouse-guard/gaegu-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "MG Hand JA";
+    src: url("/fonts/mouse-guard/yomogi-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
   *,
   *::before,
   *::after {
