@@ -1,0 +1,50 @@
+---
+// 特定商取引法に基づく表記 — 일본 앱스토어 판매용(2026-12-03 · 대표 「그래」 · 비서 hq-ca 경유 · 재무 확인)
+// 판매자 = 대표(개인사업자) · 일본에서 애플은 대리인이라 우리가 판매자로 읽힘(재무 12/3).
+// 주소 · 전화 = 「請求があれば遅滞なくメールで開示」로 갈음(특상법 제11조 단서 · 시행규칙 · 재무 원문 대조) — 요청 메일이 오면 대표가 곧바로 답한다(무료).
+// 앱이 늘면 「動作環境」 줄에 더한다(지구 청소 일본어판은 나중에 · 대표 「그래」 범위).
+import PageLayout from "@layouts/PageLayout.astro"
+import TopLayout from "@layouts/TopLayout.astro"
+import BottomLayout from "@layouts/BottomLayout.astro"
+
+const rows: [string, string][] = [
+  ["販売業者", "<span lang=\"ko\">새하허브</span>（sehahub）"],
+  ["運営責任者", "<span lang=\"ko\">정한샘</span>"],
+  ["所在地", "請求があれば遅滞なくメールで開示します。"],
+  ["電話番号", "請求があれば遅滞なくメールで開示します。"],
+  ["メールアドレス", "<a href=\"mailto:contact@sehahub.info\" class=\"underline\">contact@sehahub.info</a>"],
+  ["販売価格", "各アプリの App Store 販売ページに表示された価格（税込）です。"],
+  ["商品代金以外の必要料金", "アプリのダウンロードと利用に必要なインターネット通信料は、お客様のご負担となります。"],
+  ["支払方法", "App Store（Apple）が定める支払方法です。"],
+  ["支払時期", "購入手続きの時に、App Store で決済されます。"],
+  ["引渡時期", "購入手続きが完了したら、すぐにダウンロードできます。"],
+  ["返品・返金", "返金はAppleにお申し込みください。<a href=\"https://reportaproblem.apple.com\" class=\"underline\">reportaproblem.apple.com</a> から申し込めます。返金が認められると、お支払い金額が戻ります。"],
+  ["動作環境", "キャッツル（Catsle）：iOS 15.0 以降の iPhone・iPad"],
+]
+---
+
+<PageLayout title="特定商取引法に基づく表記" description="sehahub が App Store で販売するアプリの、特定商取引法に基づく表記です。" lang="ja">
+  <TopLayout>
+    <div class="animate">
+      <h1 class="page-heading text-3xl">特定商取引法に基づく表記</h1>
+      <p class="mt-3 text-sm opacity-75">App Store で販売するアプリ（キャッツル）</p>
+    </div>
+  </TopLayout>
+  <BottomLayout>
+    <div class="animate">
+      <article>
+        <table>
+          <tbody>
+            {rows.map(([k, v]) => (
+              <tr>
+                <th scope="row" class="text-left align-top pr-4 py-2 whitespace-nowrap">{k}</th>
+                <td class="py-2" set:html={v} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="mt-6">所在地・電話番号の開示をご希望の方は、上記のメールアドレスまでご連絡ください。遅滞なくメールでお知らせします（費用はかかりません）。</p>
+      </article>
+    </div>
+  </BottomLayout>
+</PageLayout>
