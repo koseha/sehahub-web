@@ -1,5 +1,6 @@
 ---
-// 「냥성」 소개 쪽 본문 — 한국어(/mouse-guard/) · 영어(en/) · 일본어(ja/)가 이 파일 하나를 쓴다(팀 mouse-guard · 2026-12-03 대표 「'냥성' 전용 페이지도 만들어야지」 · 그룹 c18dbbc).
+// 「냥성」 소개 쪽 본문 — 한국어(/mouse-guard/) · 영어(en/) · 일본어(ja/) · 중국어 간체(zh/)가 이 파일 하나를 쓴다(팀 mouse-guard · 2026-12-03 대표 「'냥성' 전용 페이지도 만들어야지」 · 그룹 c18dbbc · 중국어 = 대표 12/3 「스팀 게임 중국어 지원 · 전용 페이지도 마찬가지」).
+// 중국어 쪽 — 이름 「喵城」은 대표 결정 전 임시 · 지원 · 개인정보 쪽은 중국어판이 없어 영어 쪽으로 · sehahub 홈도 영어(/en/)로.
 // 글은 사실만 둔다(이름 · 무엇을 하는 게임인지 · 그림 · 되는 기기 · 출시 소식 · 지원 · 개인정보) — 시키지 않은 문구를 넣지 않는다(그룹 지식 §2). 낱말은 게임 · 상점 글과 같게(팀 store/store-text.md).
 // 그림 = 앱스토어 스크린샷 01~04(팀 store/screenshots/iphone-{ko,en,ja}) — 쪽 언어에 맞춘 것. 팀이 다시 찍으면 다시 옮긴다.
 // 출시 소식 — App Store 단추는 출시하는 날 단다(수동 출시 · 그룹). 그 전엔 글만 · 날짜 · 약속은 쓰지 않는다.
@@ -18,13 +19,19 @@ import ja1 from "@assets/mouse-guard/ja/01.png"
 import ja2 from "@assets/mouse-guard/ja/02.png"
 import ja3 from "@assets/mouse-guard/ja/03.png"
 import ja4 from "@assets/mouse-guard/ja/04.png"
+import zh1 from "@assets/mouse-guard/zh/01.png"
+import zh2 from "@assets/mouse-guard/zh/02.png"
+import zh3 from "@assets/mouse-guard/zh/03.png"
+import zh4 from "@assets/mouse-guard/zh/04.png"
 
-type Lang = "ko" | "en" | "ja"
+type Lang = "ko" | "en" | "ja" | "zh"
 const { lang } = Astro.props as { lang: Lang }
 
-const SHOTS = { ko: [ko1, ko2, ko3, ko4], en: [en1, en2, en3, en4], ja: [ja1, ja2, ja3, ja4] }
-const BASE = { ko: "/mouse-guard/", en: "/mouse-guard/en/", ja: "/mouse-guard/ja/" }
-const LANG_NAMES: Record<Lang, string> = { ko: "한국어", en: "English", ja: "日本語" }
+const SHOTS = { ko: [ko1, ko2, ko3, ko4], en: [en1, en2, en3, en4], ja: [ja1, ja2, ja3, ja4], zh: [zh1, zh2, zh3, zh4] }
+const BASE = { ko: "/mouse-guard/", en: "/mouse-guard/en/", ja: "/mouse-guard/ja/", zh: "/mouse-guard/zh/" }
+const LANG_NAMES: Record<Lang, string> = { ko: "한국어", en: "English", ja: "日本語", zh: "中文" }
+const TAG: Record<Lang, string> = { ko: "ko", en: "en", ja: "ja", zh: "zh-Hans" }
+const PAGES = lang === "zh" ? BASE.en : BASE[lang] // 지원 · 개인정보 쪽(중국어판 없음 → 영어)
 
 const TEXT = {
   ko: {
@@ -75,6 +82,22 @@ const TEXT = {
     support: "サポート",
     privacy: "プライバシーポリシー",
   },
+  zh: {
+    name: "喵城",
+    one: ["守护喵城，击退鼠群！"],
+    shots: [
+      { cap: "鼠群", alt: "鼠群涌来，猫屋的武器朝炮口方向发射的画面" },
+      { cap: "升级", alt: "升级 — 从武器和道具三张卡中选一张的画面" },
+      { cap: "进化", alt: "打开宝箱，武器进化的画面" },
+      { cap: "通关", alt: "通关 — 这一局最终的猫屋和记录" },
+    ],
+    facts: [
+      { k: "支持设备", v: "iPhone · iPad（iOS 15.0 及以上）" },
+      { k: "发布消息", v: "App Store — 准备中" },
+    ],
+    support: "支持（英文）",
+    privacy: "隐私政策（英文）",
+  },
 }[lang]
 ---
 
@@ -82,7 +105,7 @@ const TEXT = {
   <main>
     <nav class="langs" aria-label="Language">
       {(Object.keys(BASE) as Lang[]).map((l) => (
-        <a href={BASE[l]} lang={l} hreflang={l} aria-current={l === lang ? "page" : undefined}>{LANG_NAMES[l]}</a>
+        <a href={BASE[l]} lang={TAG[l]} hreflang={TAG[l]} aria-current={l === lang ? "page" : undefined}>{LANG_NAMES[l]}</a>
       ))}
     </nav>
 
@@ -120,10 +143,10 @@ const TEXT = {
 
     <footer>
       <p class="links">
-        <a href={`${BASE[lang]}support/`}>{TEXT.support}</a>
-        <a href={`${BASE[lang]}privacy/`}>{TEXT.privacy}</a>
+        <a href={`${PAGES}support/`}>{TEXT.support}</a>
+        <a href={`${PAGES}privacy/`}>{TEXT.privacy}</a>
       </p>
-      <a class="home" href={lang === "ko" ? "/" : `/${lang}/`}>sehahub</a>
+      <a class="home" href={lang === "ko" ? "/" : lang === "zh" ? "/en/" : `/${lang}/`}>sehahub</a>
     </footer>
   </main>
 </MouseGuardLayout>
@@ -185,7 +208,7 @@ const TEXT = {
     transform: rotate(-2deg);
     text-wrap: balance;
   }
-  /* 안의 글줄도 손글씨로 — 전역 :lang(ja) 글꼴 규칙이 span 에 바로 걸려 덮던 것(12/3 밤 발견 · 일본어 쪽이 손글씨가 아니었음) */
+  /* 안의 글줄도 손글씨로 — 전역 :lang(ja) · :lang(zh) 글꼴 규칙이 span 에 바로 걸려 덮던 것(12/3 밤 발견 · 일본어 쪽이 손글씨가 아니었음) */
   .one span {
     font-family: inherit;
   }
@@ -194,6 +217,11 @@ const TEXT = {
     font-weight: 400;
     font-synthesis: none;
     word-break: auto-phrase;
+  }
+  .one:lang(zh) {
+    font-family: "MG Hand ZH", "Wanted Sans Variable", system-ui, sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
   }
   .shots {
     list-style: none;
