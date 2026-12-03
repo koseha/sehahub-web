@@ -9,6 +9,7 @@ import { LANGS, alternatesOf, langParam, ui, type Lang } from "@i18n"
 import notmineIcon from "@assets/products/notmine-icon.png"
 import repyepIcon from "@assets/products/repyep-icon.png"
 import earthCleanIcon from "@assets/products/earth-clean-icon.png"
+import mouseGuardIcon from "@assets/products/mouse-guard-icon.png"
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
@@ -29,8 +30,10 @@ const products = [
 
 // 게임 = Products 와 따로 선반(대표 11/25 「sehahub.info에 game 항목 추가해 … 기본은 web인데, mobile app으로 확장할 수도 있고 스팀에 넣을수도 있고」 · 나눌지는 그룹 판단)
 // 지구 청소 = 팀 earth-clean · 링크 = 팀 소개 쪽(/earth-clean/) · 아이콘 = 팀 그림 teams/earth-clean/web/icon/icon.png 를 옮겨 둠(팀이 다시 뽑으면 다시 옮긴다)
+// 냥성 = 팀 mouse-guard(대표 12/3 「'냥성' 전용 페이지도 만들어야지」 · 그룹 c18dbbc) · 링크 = 팀 소개 쪽(/mouse-guard/) · 영어 이름 Catsle(대표 12/2) · 아이콘 = 팀 web/icon/app-icon-1024.png 를 옮겨 둠
 const games = [
   { name: "지구 청소", icon: earthCleanIcon, href: "/earth-clean/" },
+  { name: "냥성", icon: mouseGuardIcon, href: "/mouse-guard/", intl: { name: "Catsle", href: "/mouse-guard/en/" } },
 ]
 
 type Item = { name: string; icon: ImageMetadata; href: string; intl?: { name: string; href: string } }
