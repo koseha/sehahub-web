@@ -185,6 +185,10 @@ const TEXT = {
     transform: rotate(-2deg);
     text-wrap: balance;
   }
+  /* 안의 글줄도 손글씨로 — 전역 :lang(ja) 글꼴 규칙이 span 에 바로 걸려 덮던 것(12/3 밤 발견 · 일본어 쪽이 손글씨가 아니었음) */
+  .one span {
+    font-family: inherit;
+  }
   .one:lang(ja) {
     font-family: "MG Hand JA", "Wanted Sans Variable", system-ui, sans-serif;
     font-weight: 400;
