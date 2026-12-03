@@ -33,13 +33,18 @@ const products = [
 // 냥성 = 팀 mouse-guard(대표 12/3 「'냥성' 전용 페이지도 만들어야지」 · 그룹 c18dbbc) · 링크 = 팀 소개 쪽(/mouse-guard/) · 영어 이름 Catsle(대표 12/2) · 아이콘 = 팀 web/icon/app-icon-1024.png 를 옮겨 둠
 const games = [
   { name: "지구 청소", icon: earthCleanIcon, href: "/earth-clean/" },
-  { name: "냥성", icon: mouseGuardIcon, href: "/mouse-guard/", intl: { name: "Catsle", href: "/mouse-guard/en/" } },
+  { name: "냥성", icon: mouseGuardIcon, href: "/mouse-guard/", intl: { name: "Catsle", href: "/mouse-guard/en/" }, ja: { name: "キャッツル", href: "/mouse-guard/ja/" } },
 ]
 
-type Item = { name: string; icon: ImageMetadata; href: string; intl?: { name: string; href: string } }
+// ja = 일본어 이름 · 쪽이 있는 앱만(냥성 · 12/3 대표 「sehahub.info에 언어 선택은 있는데 … 앱 페이지도 영어/한국어만」 · 그룹 판단) — 없으면 일본어 쪽도 intl
+type Link = { name: string; href: string }
+type Item = { name: string; icon: ImageMetadata; href: string; intl?: Link; ja?: Link }
 // 한국어 쪽이 아닌데 한글 이름 그대로면 lang="ko" 를 단다(읽어 주기 · 글꼴)
-const localize = (p: Item) =>
-  lang === "ko" ? { ...p, nameLang: undefined } : p.intl ? { ...p, ...p.intl, nameLang: undefined } : { ...p, nameLang: "ko" }
+const localize = (p: Item) => {
+  if (lang === "ko") return { ...p, nameLang: undefined }
+  const t = (lang === "ja" && p.ja) || p.intl
+  return t ? { ...p, ...t, nameLang: undefined } : { ...p, nameLang: "ko" }
+}
 
 const shelves = [
   { id: "products", label: "Products", items: products.map(localize) },
