@@ -1,7 +1,7 @@
 ---
 // 「냥성」 소개 쪽 본문 — 한국어(/mouse-guard/) · 영어(en/) · 일본어(ja/)가 이 파일 하나를 쓴다(팀 mouse-guard · 2026-12-03 대표 「'냥성' 전용 페이지도 만들어야지」 · 그룹 c18dbbc).
 // 글은 사실만 둔다(이름 · 무엇을 하는 게임인지 · 그림 · 되는 기기 · 출시 소식 · 지원 · 개인정보) — 시키지 않은 문구를 넣지 않는다(그룹 지식 §2). 낱말은 게임 · 상점 글과 같게(팀 store/store-text.md).
-// 그림 = 앱스토어 스크린샷 01~04(팀 store/screenshots/iphone-{ko,en,ja}) — 쪽 언어에 맞춘 것. 팀이 다시 찍으면 다시 옮긴다.
+// 그림 = 앱스토어 스크린샷 01 · 02 · 03 · 05(팀 store/screenshots/iphone-{ko,en,ja} · 05 = 엔딩을 여기 04 로 · 04 어두운 다락은 뺌 · 12/7 다시 찍은 판) — 쪽 언어에 맞춘 것. 팀이 다시 찍으면 다시 옮긴다.
 // 출시 소식 — App Store 단추는 출시하는 날 단다(수동 출시 · 그룹). 그 전엔 글만 · 날짜 · 약속은 쓰지 않는다.
 import { Image } from "astro:assets"
 import MouseGuardLayout from "@layouts/MouseGuardLayout.astro"
@@ -31,7 +31,7 @@ const TEXT = {
     name: "냥성",
     one: ["쥐 떼로부터 냥성 지키기!"],
     shots: [
-      { cap: "쥐 떼", alt: "쥐 떼가 몰려오고 고양이집의 무기들이 포신 쪽으로 나가는 화면" },
+      { cap: "쥐 떼", alt: "쥐 떼가 사방에서 몰려오고 고양이집이 무기를 쏘아 막는 화면" },
       { cap: "레벨 업", alt: "레벨 업 — 무기와 물건 카드 셋 중 하나를 고르는 화면" },
       { cap: "진화", alt: "상자를 열어 무기가 진화하는 화면" },
       { cap: "엔딩", alt: "엔딩 — 그 판의 최종 집과 기록" },
@@ -47,7 +47,7 @@ const TEXT = {
     name: "Catsle",
     one: ["Defend Catsle from the mice!"],
     shots: [
-      { cap: "Mice", alt: "Mice swarm in while the cat house's weapons fire toward the cannon" },
+      { cap: "Mice", alt: "Mice swarm in from every side while the cat house fires back" },
       { cap: "Level up", alt: "Level up — pick one of three weapon and item cards" },
       { cap: "Evolution", alt: "A chest opens and a weapon evolves" },
       { cap: "Clear", alt: "Clear — the run's final house and its results" },
@@ -63,7 +63,7 @@ const TEXT = {
     name: "キャッツル",
     one: ["ネズミの大群からキャッツルを守れ！"],
     shots: [
-      { cap: "ネズミの大群", alt: "ネズミの大群が押し寄せ、ネコの家の武器が砲の向きへ飛ぶ画面" },
+      { cap: "ネズミの大群", alt: "ネズミの大群が四方から押し寄せ、ネコの家が武器で迎え撃つ画面" },
       { cap: "レベルアップ", alt: "レベルアップ — 武器とアイテムのカード3枚から1枚を選ぶ画面" },
       { cap: "進化", alt: "宝箱を開けて武器が進化する画面" },
       { cap: "クリア", alt: "クリア — そのプレイの最終の家と記録" },
