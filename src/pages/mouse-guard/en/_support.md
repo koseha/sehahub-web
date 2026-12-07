@@ -4,7 +4,7 @@ Check the questions below first. If you can't find an answer, email us at the bo
 
 ### What is Catsle?
 
-A game where you defend a cat house in the middle of the screen from mice coming from every side. Turn the cannon with the stick at the bottom of the screen and every weapon fires that way. Pick weapons and items as you level up, and evolve your weapons to grow the house. A run takes 6–7 minutes.
+A game where you defend a cat house from mice coming from every side. Move the house with the stick at the bottom of the screen and the cannon aims at the nearest mouse on its own. Pick weapons and items as you level up, and evolve your weapons to grow the house. A run takes 6–7 minutes.
 
 ### Do I need the internet or an account?
 
@@ -16,7 +16,7 @@ No. Pay once and that's it. Bells are earned only by playing.
 
 ### Can I move the stick?
 
-Yes. In Settings you can put the stick on the left, center or right. You can also change the language (한국어 · 日本語 · English) there.
+Yes. In Settings you can put the stick on the left, center or right. You can also change the language (한국어 · 日本語 · English · 简体中文 · 繁體中文) there.
 
 ### There's no sound
 
