@@ -16,7 +16,7 @@ Catsle is an iPhone and iPad game where you defend a cat house in the middle of 
 ## 1. Your game stays on your device
 
 - There's no sign-up or login. We don't collect your name, email or device identifiers.
-- Your progress (Bells, Shop, Cats, Goals, Book) and settings (stick position, sound, language) are stored only in the app's storage on your device.
+- Your progress (Bells, Shop, Cats, Goals, Book) and settings (stick position, sound, vibration, language) are stored only in the app's storage on your device.
 - The app has no server. It doesn't use the internet (even the fonts are inside the app) and has no way to send your records anywhere. We can't see them either.
 - If you back up your iPhone or iPad (including iCloud Backup), your records may be included in that backup. Apple manages backups under your account; we can't see them.
 
@@ -51,4 +51,8 @@ Catsle is an iPhone and iPad game where you defend a cat house in the middle of 
 
 ---
 
-Effective: December 2, 2026 · first version
+Effective: December 7, 2026
+
+What changed (December 7, 2026) — The app now has a setting to turn vibration on or off, so we added "vibration" to the settings in section 1. Like the other settings, it's stored only on your device. Nothing new is collected or sent off your device. This change describes what we already do more accurately, so it takes effect on the day we post it (section 6).
+
+Previous version: [December 2, 2026 (first version)](/mouse-guard/en/privacy-2026-12-02/)
