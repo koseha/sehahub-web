@@ -3,7 +3,7 @@
 // 중국어 쪽 — 이름 「喵城堡」(대표 12/4 「너가 해봐」 → 팀 · 게임 steam-long 8c874d4 와 같게) · 지원 · 개인정보도 중국어 쪽(12/7 대표 「중국어도 다 지원하라고 했었잖아」 · 그 전엔 영어 쪽) · sehahub 홈은 중국어판이 없어 영어(/en/)로.
 // 글은 사실만 둔다(이름 · 무엇을 하는 게임인지 · 그림 · 되는 기기 · 출시 소식 · 지원 · 개인정보) — 시키지 않은 문구를 넣지 않는다(그룹 지식 §2). 낱말은 게임 · 상점 글과 같게(팀 store/store-text.md).
 // 그림 = 앱스토어 스크린샷 01 · 02 · 03 · 05(팀 store/screenshots/iphone-{ko,en,ja,zh-Hans,zh-Hant} · 05 = 엔딩을 여기 04 로 · 04 어두운 다락은 뺌 · 12/7 다시 찍은 판) — 쪽 언어에 맞춘 것. 팀이 다시 찍으면 다시 옮긴다.
-// 출시 소식 — App Store 단추는 출시하는 날 단다(수동 출시 · 그룹). 그 전엔 글만 · 날짜 · 약속은 쓰지 않는다.
+// 출시 소식 — App Store 단추(폰 1.0 출시 · 대표 12/8 「폰 1.0 출시 했어」 → 「어 바꿔서 올려」) · 주소는 나라 없는 꼴(apps.apple.com/app/id… → 보는 사람 나라 상점으로) · 다섯 말 같은 주소.
 import { Image } from "astro:assets"
 import MouseGuardLayout from "@layouts/MouseGuardLayout.astro"
 import icon from "@assets/products/mouse-guard-icon.png"
@@ -35,6 +35,7 @@ const SHOTS = { ko: [ko1, ko2, ko3, ko4], en: [en1, en2, en3, en4], ja: [ja1, ja
 const BASE = { ko: "/mouse-guard/", en: "/mouse-guard/en/", ja: "/mouse-guard/ja/", zh: "/mouse-guard/zh/", zht: "/mouse-guard/zh-hant/" }
 const LANG_NAMES: Record<Lang, string> = { ko: "한국어", en: "English", ja: "日本語", zh: "简体中文", zht: "繁體中文" }
 const TAG: Record<Lang, string> = { ko: "ko", en: "en", ja: "ja", zh: "zh-Hans", zht: "zh-Hant" }
+const STORE_URL = "https://apps.apple.com/app/id6841819914"
 
 const TEXT = {
   ko: {
@@ -48,7 +49,7 @@ const TEXT = {
     ],
     facts: [
       { k: "지원 기기", v: "iPhone · iPad (iOS 15.0 이상)" },
-      { k: "출시 소식", v: "App Store — 준비하고 있어요" },
+      { k: "출시 소식", v: "App Store에서 받기", href: STORE_URL },
     ],
     support: "지원",
     privacy: "개인정보 처리방침",
@@ -64,7 +65,7 @@ const TEXT = {
     ],
     facts: [
       { k: "Devices", v: "iPhone · iPad (iOS 15.0 or later)" },
-      { k: "Release", v: "App Store — in preparation" },
+      { k: "Release", v: "Download on the App Store", href: STORE_URL },
     ],
     support: "Support",
     privacy: "Privacy Policy",
@@ -80,7 +81,7 @@ const TEXT = {
     ],
     facts: [
       { k: "対応機種", v: "iPhone・iPad（iOS 15.0 以降）" },
-      { k: "リリース情報", v: "App Store — 準備中です" },
+      { k: "リリース情報", v: "App Storeからダウンロード", href: STORE_URL },
     ],
     support: "サポート",
     privacy: "プライバシーポリシー",
@@ -96,7 +97,7 @@ const TEXT = {
     ],
     facts: [
       { k: "支持设备", v: "iPhone · iPad（iOS 15.0 及以上）" },
-      { k: "上线信息", v: "App Store — 准备中" },
+      { k: "上线信息", v: "在 App Store 下载", href: STORE_URL },
     ],
     support: "支持",
     privacy: "隐私政策",
@@ -112,7 +113,7 @@ const TEXT = {
     ],
     facts: [
       { k: "支援裝置", v: "iPhone · iPad（iOS 15.0 以上）" },
-      { k: "上市消息", v: "App Store — 準備中" },
+      { k: "上市消息", v: "在 App Store 下載", href: STORE_URL },
     ],
     support: "支援",
     privacy: "隱私權政策",
@@ -153,7 +154,7 @@ const TEXT = {
           TEXT.facts.map((f) => (
             <div>
               <dt>{f.k}</dt>
-              <dd>{f.v}</dd>
+              <dd>{"href" in f ? <a class="store" href={f.href}>{f.v}</a> : f.v}</dd>
             </div>
           ))
         }
@@ -307,6 +308,23 @@ const TEXT = {
     margin: 0;
     font-weight: 600;
     color: var(--graphite);
+  }
+  /* App Store — 먹 테 단추 · 분홍 그림자 하나(쪽의 분홍 = 젤리) */
+  .facts .store {
+    display: inline-block;
+    padding: 7px 16px;
+    color: var(--ink);
+    font-weight: 800;
+    text-decoration: none;
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--jelly);
+  }
+  .facts .store:hover,
+  .facts .store:focus-visible {
+    box-shadow: 1px 1px 0 var(--jelly);
+    transform: translate(2px, 2px);
   }
   footer {
     display: flex;
