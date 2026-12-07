@@ -1,7 +1,8 @@
 ---
-// 「냥성」 소개 쪽 본문 — 한국어(/mouse-guard/) · 영어(en/) · 일본어(ja/)가 이 파일 하나를 쓴다(팀 mouse-guard · 2026-12-03 대표 「'냥성' 전용 페이지도 만들어야지」 · 그룹 c18dbbc).
+// 「냥성」 소개 쪽 본문 — 한국어(/mouse-guard/) · 영어(en/) · 일본어(ja/) · 중국어 간체(zh/) · 번체(zh-hant/)가 이 파일 하나를 쓴다(팀 mouse-guard · 2026-12-03 대표 「'냥성' 전용 페이지도 만들어야지」 · 그룹 c18dbbc · 중국어 = 대표 12/3 「스팀 게임 중국어 지원 · 전용 페이지도 마찬가지」).
+// 중국어 쪽 — 이름 「喵城堡」(대표 12/4 「너가 해봐」 → 팀 · 게임 steam-long 8c874d4 와 같게) · 지원 · 개인정보도 중국어 쪽(12/7 대표 「중국어도 다 지원하라고 했었잖아」 · 그 전엔 영어 쪽) · sehahub 홈은 중국어판이 없어 영어(/en/)로.
 // 글은 사실만 둔다(이름 · 무엇을 하는 게임인지 · 그림 · 되는 기기 · 출시 소식 · 지원 · 개인정보) — 시키지 않은 문구를 넣지 않는다(그룹 지식 §2). 낱말은 게임 · 상점 글과 같게(팀 store/store-text.md).
-// 그림 = 앱스토어 스크린샷 01 · 02 · 03 · 05(팀 store/screenshots/iphone-{ko,en,ja} · 05 = 엔딩을 여기 04 로 · 04 어두운 다락은 뺌 · 12/7 다시 찍은 판) — 쪽 언어에 맞춘 것. 팀이 다시 찍으면 다시 옮긴다.
+// 그림 = 앱스토어 스크린샷 01 · 02 · 03 · 05(팀 store/screenshots/iphone-{ko,en,ja,zh-Hans,zh-Hant} · 05 = 엔딩을 여기 04 로 · 04 어두운 다락은 뺌 · 12/7 다시 찍은 판) — 쪽 언어에 맞춘 것. 팀이 다시 찍으면 다시 옮긴다.
 // 출시 소식 — App Store 단추는 출시하는 날 단다(수동 출시 · 그룹). 그 전엔 글만 · 날짜 · 약속은 쓰지 않는다.
 import { Image } from "astro:assets"
 import MouseGuardLayout from "@layouts/MouseGuardLayout.astro"
@@ -18,13 +19,22 @@ import ja1 from "@assets/mouse-guard/ja/01.png"
 import ja2 from "@assets/mouse-guard/ja/02.png"
 import ja3 from "@assets/mouse-guard/ja/03.png"
 import ja4 from "@assets/mouse-guard/ja/04.png"
+import zh1 from "@assets/mouse-guard/zh/01.png"
+import zh2 from "@assets/mouse-guard/zh/02.png"
+import zh3 from "@assets/mouse-guard/zh/03.png"
+import zh4 from "@assets/mouse-guard/zh/04.png"
+import zht1 from "@assets/mouse-guard/zht/01.png"
+import zht2 from "@assets/mouse-guard/zht/02.png"
+import zht3 from "@assets/mouse-guard/zht/03.png"
+import zht4 from "@assets/mouse-guard/zht/04.png"
 
-type Lang = "ko" | "en" | "ja"
+type Lang = "ko" | "en" | "ja" | "zh" | "zht"
 const { lang } = Astro.props as { lang: Lang }
 
-const SHOTS = { ko: [ko1, ko2, ko3, ko4], en: [en1, en2, en3, en4], ja: [ja1, ja2, ja3, ja4] }
-const BASE = { ko: "/mouse-guard/", en: "/mouse-guard/en/", ja: "/mouse-guard/ja/" }
-const LANG_NAMES: Record<Lang, string> = { ko: "한국어", en: "English", ja: "日本語" }
+const SHOTS = { ko: [ko1, ko2, ko3, ko4], en: [en1, en2, en3, en4], ja: [ja1, ja2, ja3, ja4], zh: [zh1, zh2, zh3, zh4], zht: [zht1, zht2, zht3, zht4] }
+const BASE = { ko: "/mouse-guard/", en: "/mouse-guard/en/", ja: "/mouse-guard/ja/", zh: "/mouse-guard/zh/", zht: "/mouse-guard/zh-hant/" }
+const LANG_NAMES: Record<Lang, string> = { ko: "한국어", en: "English", ja: "日本語", zh: "简体中文", zht: "繁體中文" }
+const TAG: Record<Lang, string> = { ko: "ko", en: "en", ja: "ja", zh: "zh-Hans", zht: "zh-Hant" }
 
 const TEXT = {
   ko: {
@@ -75,6 +85,38 @@ const TEXT = {
     support: "サポート",
     privacy: "プライバシーポリシー",
   },
+  zh: {
+    name: "喵城堡",
+    one: ["守护喵城堡，击退鼠群！"],
+    shots: [
+      { cap: "鼠群", alt: "鼠群从四面八方涌来，猫屋发射武器迎击的画面" },
+      { cap: "升级", alt: "升级 — 从三张武器或道具卡片中选一张的画面" },
+      { cap: "进化", alt: "打开宝箱，武器进化的画面" },
+      { cap: "通关", alt: "通关 — 这一局最终的猫屋和记录" },
+    ],
+    facts: [
+      { k: "支持设备", v: "iPhone · iPad（iOS 15.0 及以上）" },
+      { k: "上线信息", v: "App Store — 准备中" },
+    ],
+    support: "支持",
+    privacy: "隐私政策",
+  },
+  zht: {
+    name: "喵城堡",
+    one: ["守護喵城堡，擊退鼠群！"],
+    shots: [
+      { cap: "鼠群", alt: "鼠群從四面八方湧來，貓屋發射武器迎擊的畫面" },
+      { cap: "升級", alt: "升級 — 從三張武器或道具卡片中選一張的畫面" },
+      { cap: "進化", alt: "打開寶箱，武器進化的畫面" },
+      { cap: "破關", alt: "破關 — 這一局最終的貓屋和紀錄" },
+    ],
+    facts: [
+      { k: "支援裝置", v: "iPhone · iPad（iOS 15.0 以上）" },
+      { k: "上市消息", v: "App Store — 準備中" },
+    ],
+    support: "支援",
+    privacy: "隱私權政策",
+  },
 }[lang]
 ---
 
@@ -82,7 +124,7 @@ const TEXT = {
   <main>
     <nav class="langs" aria-label="Language">
       {(Object.keys(BASE) as Lang[]).map((l) => (
-        <a href={BASE[l]} lang={l} hreflang={l} aria-current={l === lang ? "page" : undefined}>{LANG_NAMES[l]}</a>
+        <a href={BASE[l]} lang={TAG[l]} hreflang={TAG[l]} aria-current={l === lang ? "page" : undefined}>{LANG_NAMES[l]}</a>
       ))}
     </nav>
 
@@ -123,7 +165,7 @@ const TEXT = {
         <a href={`${BASE[lang]}support/`}>{TEXT.support}</a>
         <a href={`${BASE[lang]}privacy/`}>{TEXT.privacy}</a>
       </p>
-      <a class="home" href={lang === "ko" ? "/" : `/${lang}/`}>sehahub</a>
+      <a class="home" href={lang === "ko" ? "/" : lang === "zh" || lang === "zht" ? "/en/" : `/${lang}/`}>sehahub</a>
     </footer>
   </main>
 </MouseGuardLayout>
@@ -185,7 +227,7 @@ const TEXT = {
     transform: rotate(-2deg);
     text-wrap: balance;
   }
-  /* 안의 글줄도 손글씨로 — 전역 :lang(ja) 글꼴 규칙이 span 에 바로 걸려 덮던 것(12/3 밤 발견 · 일본어 쪽이 손글씨가 아니었음) */
+  /* 안의 글줄도 손글씨로 — 전역 :lang(ja) · :lang(zh) 글꼴 규칙이 span 에 바로 걸려 덮던 것(12/3 밤 발견 · 일본어 쪽이 손글씨가 아니었음) */
   .one span {
     font-family: inherit;
   }
@@ -194,6 +236,14 @@ const TEXT = {
     font-weight: 400;
     font-synthesis: none;
     word-break: auto-phrase;
+  }
+  .one:lang(zh) {
+    font-family: "MG Hand ZH", "Wanted Sans Variable", system-ui, sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
+  }
+  .one:lang(zh-Hant) {
+    font-family: "MG Hand ZHT", "Wanted Sans Variable", system-ui, sans-serif;
   }
   .shots {
     list-style: none;

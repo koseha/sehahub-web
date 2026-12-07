@@ -1,10 +1,10 @@
 ---
-// 「냥성」 소개 쪽(/mouse-guard/ · en/ · ja/) 전용 틀 — 지구 청소 틀(EarthCleanLayout)을 본떠 게임 자기 색(흰 종이 · 검은 잉크 · 분홍 젤리 하나)으로.
+// 「냥성」 소개 쪽(/mouse-guard/ · en/ · ja/ · zh/ · zh-hant/) 전용 틀 — 지구 청소 틀(EarthCleanLayout)을 본떠 게임 자기 색(흰 종이 · 검은 잉크 · 분홍 젤리 하나)으로.
 // 게임 파일(플레이)은 여기 없다(친구 공개판 12/3 내림) — 정본은 팀 폴더 teams/mouse-guard/web.
 import { getImage } from "astro:assets"
 import icon from "@assets/products/mouse-guard-icon.png"
 
-type Lang = "ko" | "en" | "ja"
+type Lang = "ko" | "en" | "ja" | "zh" | "zht"
 type Props = {
   title: string
   description: string
@@ -12,7 +12,8 @@ type Props = {
 }
 
 const { title, description, lang } = Astro.props
-const ALT: Record<Lang, string> = { ko: "/mouse-guard/", en: "/mouse-guard/en/", ja: "/mouse-guard/ja/" }
+const ALT: Record<Lang, string> = { ko: "/mouse-guard/", en: "/mouse-guard/en/", ja: "/mouse-guard/ja/", zh: "/mouse-guard/zh/", zht: "/mouse-guard/zh-hant/" }
+const TAG: Record<Lang, string> = { ko: "ko", en: "en", ja: "ja", zh: "zh-Hans", zht: "zh-Hant" }
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 const og = await getImage({ src: icon, width: 512, height: 512, format: "png" })
 const ogImage = new URL(og.src, Astro.site)
@@ -20,7 +21,7 @@ const fullTitle = `${title} | sehahub`
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={TAG[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -28,7 +29,7 @@ const fullTitle = `${title} | sehahub`
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/WantedSansVariable-KR.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonicalURL} />
-    {(Object.keys(ALT) as Lang[]).map((l) => <link rel="alternate" hreflang={l} href={new URL(ALT[l], Astro.site)} />)}
+    {(Object.keys(ALT) as Lang[]).map((l) => <link rel="alternate" hreflang={TAG[l]} href={new URL(ALT[l], Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(ALT.ko, Astro.site)} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -57,7 +58,7 @@ const fullTitle = `${title} | sehahub`
     font-style: normal;
     font-display: swap;
   }
-  /* 한 줄 소개만 게임 글꼴(손글씨 · 게임 제목과 같은 Gaegu · 일본어는 Yomogi) — 그 줄 글자만 남긴 조각이다. 글을 바꾸면 조각을 다시 만든다 · SIL OFL 1.1(public/fonts/mouse-guard/OFL-*.txt) */
+  /* 한 줄 소개만 게임 글꼴(손글씨 · 게임 제목과 같은 Gaegu · 일본어는 Yomogi · 중국어 간체는 ZCOOL KuaiLe · 번체는 jf open 粉圓(Huninn)) — 그 줄 글자만 남긴 조각이다. 글을 바꾸면 조각을 다시 만든다 · SIL OFL 1.1(public/fonts/mouse-guard/OFL-*.txt) */
   @font-face {
     font-family: "MG Hand";
     src: url("/fonts/mouse-guard/gaegu-700.woff2") format("woff2");
@@ -68,6 +69,20 @@ const fullTitle = `${title} | sehahub`
   @font-face {
     font-family: "MG Hand JA";
     src: url("/fonts/mouse-guard/yomogi-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "MG Hand ZH";
+    src: url("/fonts/mouse-guard/zcool-kuaile-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "MG Hand ZHT";
+    src: url("/fonts/mouse-guard/huninn-400.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -88,6 +103,12 @@ const fullTitle = `${title} | sehahub`
   }
   :lang(ja) {
     font-family: "Wanted Sans Variable", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  }
+  :lang(zh) {
+    font-family: "Wanted Sans Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  }
+  :lang(zh-Hant) {
+    font-family: "Wanted Sans Variable", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
   }
   :lang(ko) {
     word-break: keep-all;
