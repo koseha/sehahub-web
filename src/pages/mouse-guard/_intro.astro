@@ -35,7 +35,8 @@ const SHOTS = { ko: [ko1, ko2, ko3, ko4], en: [en1, en2, en3, en4], ja: [ja1, ja
 const BASE = { ko: "/mouse-guard/", en: "/mouse-guard/en/", ja: "/mouse-guard/ja/", zh: "/mouse-guard/zh/", zht: "/mouse-guard/zh-hant/" }
 const LANG_NAMES: Record<Lang, string> = { ko: "한국어", en: "English", ja: "日本語", zh: "简体中文", zht: "繁體中文" }
 const TAG: Record<Lang, string> = { ko: "ko", en: "en", ja: "ja", zh: "zh-Hans", zht: "zh-Hant" }
-const STORE_URL = "https://apps.apple.com/app/id6841819914"
+// 주소 = 내돈아님과 같은 캠페인 꼴(pt = 계정 값 · ct = 이 쪽 이름 · App Store Connect 에서 이 쪽으로 온 사람을 셈) · 나라 없는 꼴이라 보는 사람 나라 상점으로.
+const STORE_URL = "https://apps.apple.com/app/apple-store/id6841819914?pt=129113064&ct=sehahub-mouse-guard&mt=8"
 
 const TEXT = {
   ko: {
@@ -165,6 +166,7 @@ const TEXT = {
       <p class="links">
         <a href={`${BASE[lang]}support/`}>{TEXT.support}</a>
         <a href={`${BASE[lang]}privacy/`}>{TEXT.privacy}</a>
+        {lang === "ja" && <a href="/tokushoho/">特定商取引法に基づく表記</a>}
       </p>
       <a class="home" href={lang === "ko" ? "/" : lang === "zh" || lang === "zht" ? "/en/" : `/${lang}/`}>sehahub</a>
     </footer>
