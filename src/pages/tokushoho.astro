@@ -2,7 +2,7 @@
 // 特定商取引法に基づく表記 — 일본 앱스토어 판매용(2026-12-03 · 대표 「그래」 · 비서 hq-ca 경유 · 재무 확인)
 // 판매자 = 대표(개인사업자) · 일본에서 애플은 대리인이라 우리가 판매자로 읽힘(재무 12/3).
 // 주소 · 전화 = 「請求があれば遅滞なくメールで開示」로 갈음(특상법 제11조 단서 · 시행규칙 · 재무 원문 대조) — 요청 메일이 오면 대표가 곧바로 답한다(무료).
-// 앱이 늘면 「動作環境」 줄에 더한다(지구 청소 일본어판은 나중에 · 대표 「그래」 범위).
+// 앱이 늘면 「動作環境」 줄에 더한다(지구 청소 일본어판 = みんなの宇宙ステーション · 아이폰 1.0 에 일본어 · 대표 12/9 「일본어도 포함해」 · 대표 12/3 「그래」 범위 · 동작 환경 = 팀 app/ios project.pbxproj IPHONEOS_DEPLOYMENT_TARGET 15.0 · TARGETED_DEVICE_FAMILY 1,2 · 상점 일본어 설명 끝 표기 블록과 같은 글).
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
@@ -19,7 +19,7 @@ const rows: [string, string][] = [
   ["支払時期", "購入手続きの時に、App Store で決済されます。"],
   ["引渡時期", "購入手続きが完了したら、すぐにダウンロードできます。"],
   ["返品・返金", "返金はAppleにお申し込みください。<a href=\"https://reportaproblem.apple.com\" class=\"underline\">reportaproblem.apple.com</a> から申し込めます。返金が認められると、お支払い金額が戻ります。"],
-  ["動作環境", "キャッツル（Catsle）：iOS 15.0 以降の iPhone・iPad"],
+  ["動作環境", "キャッツル（Catsle）：iOS 15.0 以降の iPhone・iPad<br />みんなの宇宙ステーション：iOS 15.0 以降の iPhone・iPad"],
 ]
 ---
 
@@ -27,7 +27,7 @@ const rows: [string, string][] = [
   <TopLayout>
     <div class="animate">
       <h1 class="page-heading text-3xl">特定商取引法に基づく表記</h1>
-      <p class="mt-3 text-sm opacity-75">App Store で販売するアプリ（キャッツル）</p>
+      <p class="mt-3 text-sm opacity-75">App Store で販売するアプリ（キャッツル・みんなの宇宙ステーション）</p>
     </div>
   </TopLayout>
   <BottomLayout>
